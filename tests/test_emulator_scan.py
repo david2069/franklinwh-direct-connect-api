@@ -8,7 +8,7 @@ import threading
 import pytest
 
 from franklinwh_direct_connect_api import discover
-from franklinwh_direct_connect_api.client import LocalClient
+from franklinwh_direct_connect_api.client import DirectConnectClient
 from franklinwh_direct_connect_api.emulator import Emulator
 
 
@@ -21,7 +21,7 @@ def emulator():
 
 # -- emulator ----------------------------------------------------------------
 def test_emulator_serves_client(emulator):
-    with LocalClient("127.0.0.1", emulator.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", emulator.port, timeout=3.0) as c:
         manifest = c.login()
         assert manifest["IBG_SN"] == emulator.equip_no
         flow = c.power_flow()

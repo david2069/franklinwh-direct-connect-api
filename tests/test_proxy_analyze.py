@@ -13,7 +13,7 @@ import time
 import pytest
 
 from franklinwh_direct_connect_api import proxy
-from franklinwh_direct_connect_api.client import LocalClient
+from franklinwh_direct_connect_api.client import DirectConnectClient
 from franklinwh_direct_connect_api.emulator import Emulator
 
 
@@ -47,7 +47,7 @@ def test_proxy_relays_and_decodes(emulator):
     proxy_port = port_ready[0]
 
     # Drive a real client THROUGH the proxy.
-    with LocalClient("127.0.0.1", proxy_port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", proxy_port, timeout=3.0) as c:
         manifest = c.login()
         assert manifest["IBG_SN"] == emulator.equip_no   # the emulator's own (synthetic) serial
         flow = c.power_flow()
@@ -83,7 +83,7 @@ def test_proxy_record_writes_decodable_pcap(emulator, tmp_path):
     t.start()
     assert ready.wait(3.0), "proxy never bound"
 
-    with LocalClient("127.0.0.1", port_ready[0], timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", port_ready[0], timeout=3.0) as c:
         c.login()
         assert "soc" in c.power_flow()
     t.join(3.0)  # proxy finishes the connection and closes the writer

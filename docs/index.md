@@ -16,9 +16,8 @@ device↔broker channel that the cloud `sendMqtt` REST relay (see
 
     The PyPI distribution is `franklinwh-direct-connect-api`, the import package is
     `franklinwh_direct_connect_api`, and the CLI is `franklinwh-direct-connect`. The
-    pre-0.4.0 spellings still work, because removing them would break existing code —
-    `franklinwh_local` returns the *same* module objects, `franklinwh-local` is the same
-    entry point, and `LocalClient`/`LocalTransport` remain class aliases.
+    pre-0.4.0 spellings (`franklinwh_local`, `franklinwh-local`,
+    `LocalClient`/`LocalTransport`) were removed in 0.7.0.
 
 !!! warning "Not for production, and compatibility is not guaranteed"
     **There is no guarantee this is compatible with your FranklinWH gateway(s),
@@ -136,8 +135,8 @@ franklinwh-direct-connect scan gateway                    # live: find the aGate
 franklinwh-direct-connect --host 10.100.1.1 power_flow --watch 5   # live
 ```
 
-`DirectConnectClient` is the name from 0.4.0 on; `LocalClient` is kept as an alias of
-the same class.
+`DirectConnectClient` is the name from 0.4.0 on; the old `LocalClient` alias was removed
+in 0.7.0.
 
 !!! note "Security"
     The channel is plain TCP with keyless obfuscation. Anyone on the hotspot can

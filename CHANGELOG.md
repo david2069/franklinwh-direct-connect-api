@@ -14,6 +14,25 @@ uses [Semantic Versioning](https://semver.org/).
   before anything is sent. `set_generator(genEn=...)` itself is exempt, so the flag stays
   settable. Catch `AccessoryNotInstalled`, or check `accessories()` first.
   (FEAT-FW-CAPABILITIES)
+- **The pre-0.4.0 names are removed, as announced since 0.4.0.** The removal was dated
+  0.5.0, then 0.6.0, then 0.7.0; this release keeps the third date. Code that still uses
+  them fails on upgrade:
+
+  | Removed | Use |
+  | --- | --- |
+  | `import franklinwh_local` (and its submodules) | `import franklinwh_direct_connect_api` |
+  | `franklinwh-local` command | `franklinwh-direct-connect` |
+  | `LocalClient` | `DirectConnectClient` |
+  | `LocalTransport` | `DirectConnectTransport` |
+
+  Each was an alias of the same object, so the change is a rename and nothing else. To
+  find remaining uses, run on 0.6.x with `PYTHONWARNINGS=error::DeprecationWarning`
+  (this catches the import package only, not the class names or the command).
+
+### Removed
+
+- The `franklinwh_local` import package, the `franklinwh-local` console script, and the
+  `LocalClient`/`LocalTransport` aliases (see Upgrade notes).
 
 ### Added
 

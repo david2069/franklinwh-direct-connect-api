@@ -25,13 +25,8 @@ from FranklinWH**.
 
 The distribution on PyPI is `franklinwh-direct-connect-api`, the import package is
 `franklinwh_direct_connect_api`, and the CLI command is `franklinwh-direct-connect`. The
-pre-0.4.0 spellings still work, because removing them would break existing code: importing
-`franklinwh_local` returns the *same* module objects (so `isinstance` and subclassing hold
-across both spellings), the `franklinwh-local` command is the same entry point, and
-`LocalClient`/`LocalTransport` remain aliases of `DirectConnectClient`/
-`DirectConnectTransport`. Importing the old package emits a `DeprecationWarning`, and the
-aliases are **scheduled for removal in 0.7.0** — the date was previously 0.5.0 and then
-0.6.0, and both shipped with them still in place.
+pre-0.4.0 spellings (`franklinwh_local`, `franklinwh-local`, `LocalClient`/`LocalTransport`)
+were **removed in 0.7.0**; see [Migrating](#migrating-from-03x-and-earlier).
 
 **It is not intended for production use, and there is no guarantee it is compatible with
 your FranklinWH gateway(s), aPower(s) or connectivity — now or in the future.** FranklinWH
@@ -197,18 +192,24 @@ Connect** is FranklinWH's own term for this protocol.
 
 ### Migrating from 0.3.x and earlier
 
-The import package was `franklinwh_local` and the CLI was `franklinwh-local`. Both still
-work and emit a `DeprecationWarning`; **they are scheduled for removal in 0.7.0**.
+The import package was `franklinwh_local` and the CLI was `franklinwh-local`. Both were
+deprecated aliases from 0.4.0 and were **removed in 0.7.0**, together with the
+`LocalClient`/`LocalTransport` class names.
 
 ```python
-from franklinwh_local import LocalClient                         # 0.3.x — deprecated
+from franklinwh_local import LocalClient                         # 0.3.x — removed in 0.7.0
 from franklinwh_direct_connect_api import DirectConnectClient     # 0.4.0 onward
 ```
 
-The alias re-exports the *same* objects, so `isinstance`, subclassing and `is` comparisons
-hold across both spellings — you can migrate file by file. `LocalClient` and
-`LocalTransport` also remain as aliases of `DirectConnectClient` / `DirectConnectTransport`.
-To find every remaining use, run with `PYTHONWARNINGS=error::DeprecationWarning`.
+| Removed in 0.7.0 | Use |
+| --- | --- |
+| `import franklinwh_local` | `import franklinwh_direct_connect_api` |
+| `franklinwh-local` command | `franklinwh-direct-connect` |
+| `LocalClient` | `DirectConnectClient` |
+| `LocalTransport` | `DirectConnectTransport` |
+
+To find remaining uses before upgrading, run on 0.6.x with
+`PYTHONWARNINGS=error::DeprecationWarning`.
 
 For a ready-made application built on this library — REST API, MQTT / Home Assistant
 entities and a web UI — see the
@@ -225,7 +226,7 @@ Everything below assumes the venv is activated. Offline commands
 | `can't open file '.../franklinwh-direct-connect'` | You ran `python franklinwh-direct-connect`. Drop the `python` — it's a command, not a script. |
 | `command not found: franklinwh-direct-connect` | The venv isn't activated (`source .venv/bin/activate`), or `pip install -e .` hasn't been run in it. |
 | `No module named franklinwh_direct_connect_api` | You're on a different interpreter than the one you installed into. Check with `which python` and `pip -V` — both should point inside `.venv`. |
-| `DeprecationWarning: 'franklinwh_local' was renamed` | Expected whenever you import the old name (it still works). See [Migrating](#migrating-from-03x-and-earlier); it stops working at 0.5.0. |
+| `No module named 'franklinwh_local'` | The old import name was removed in 0.7.0. See [Migrating](#migrating-from-03x-and-earlier). |
 | `error: externally-managed-environment` | You ran `pip install` outside a venv on a Homebrew/system Python. Create and activate the venv first. |
 
 ## Quick start
@@ -503,7 +504,6 @@ franklinwh_direct_connect_api/
   bms.py         per-cell battery rendering for the `battery` command
   probe.py       read-only cmdType sweep with a payload matrix
   proxy.py       transparent decoding relay
-franklinwh_local/  deprecated import shim (to be removed in 0.7.0)
 tests/           pytest suite (emulator- and capture-driven)
 docs/            the published guide (mkdocs): USAGE, PROTOCOL, API, CLOUD_MAPPING
 ```
