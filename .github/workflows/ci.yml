@@ -48,8 +48,9 @@ jobs:
           franklinwh-direct-connect --version
           franklinwh-direct-connect catalog
           franklinwh-direct-connect decode tests/fixtures/smoke.pcap --json > /dev/null
-          # the deprecated alias must keep working for the whole 0.4.x line
-          franklinwh-local --version
+          # the pre-0.4.0 alias was removed in 0.7.0 and must stay gone
+          ! command -v franklinwh-local
+          ! python -c "import franklinwh_local" 2>/dev/null
       - name: Emulator + client + scan round-trip
         run: |
           python - <<'PY'
