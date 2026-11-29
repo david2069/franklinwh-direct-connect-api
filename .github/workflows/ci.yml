@@ -49,8 +49,8 @@ jobs:
           franklinwh-direct-connect catalog
           franklinwh-direct-connect decode tests/fixtures/smoke.pcap --json > /dev/null
           # the pre-0.4.0 alias was removed in 0.7.0 and must stay gone
-          ! command -v franklinwh-local
-          ! python -c "import franklinwh_local" 2>/dev/null
+          if command -v franklinwh-local; then echo "franklinwh-local is back"; exit 1; fi
+          if python -c "import franklinwh_local" 2>/dev/null; then echo "franklinwh_local is back"; exit 1; fi
       - name: Emulator + client + scan round-trip
         run: |
           python - <<'PY'
