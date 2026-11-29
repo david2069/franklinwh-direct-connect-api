@@ -56,8 +56,8 @@ by path (`.venv/bin/franklinwh-direct-connect`), or use the module form
 
 The three similar names: PyPI distribution `franklinwh-direct-connect-api`, import package
 `franklinwh_direct_connect_api`, CLI command `franklinwh-direct-connect`. The 0.3.x
-spellings (`franklinwh_local`, `franklinwh-local`, `LocalClient`) still work in 0.4.x and
-warn; see [Migrating](https://github.com/david2069/franklinwh-direct-connect-api#migrating-from-03x-and-earlier)
+spellings (`franklinwh_local`, `franklinwh-local`, `LocalClient`) were removed in 0.7.0;
+see [Migrating](https://github.com/david2069/franklinwh-direct-connect-api#migrating-from-03x-and-earlier)
 in the README.
 
 ### First run, with no hardware
@@ -251,8 +251,8 @@ Example output:
 
 ## Library usage
 
-The class is `DirectConnectClient`. `LocalClient` is kept as an alias of the same class
-for pre-0.4 code; new code should use the canonical name.
+The class is `DirectConnectClient`. (The pre-0.4 alias `LocalClient` was removed in
+0.7.0.)
 
 ### One-shot reads
 

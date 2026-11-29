@@ -7,7 +7,7 @@ point — these tests pin both halves so neither is generalised to the other.
 import pytest
 
 from franklinwh_direct_connect_api import catalog
-from franklinwh_direct_connect_api.client import LocalClient, _validate_hhmm
+from franklinwh_direct_connect_api.client import DirectConnectClient, _validate_hhmm
 
 GEN = {
     "opt": 0, "result": 0, "reason": 0,
@@ -22,7 +22,7 @@ GEN = {
 }
 
 
-class FakeGen(LocalClient):
+class FakeGen(DirectConnectClient):
     """Applies writes like the real 1901 does."""
 
     def __init__(self, applies=True, installed=True):
@@ -92,7 +92,7 @@ def test_verified_block_is_still_written_in_full():
 
 
 def test_every_writable_field_is_in_the_written_block():
-    assert set(LocalClient.GENERATOR_WRITABLE) <= set(LocalClient.GENERATOR_BLOCK_KEYS)
+    assert set(DirectConnectClient.GENERATOR_WRITABLE) <= set(DirectConnectClient.GENERATOR_BLOCK_KEYS)
 
 
 def test_soc_thresholds_validated():
@@ -209,8 +209,8 @@ def test_read_payloads_cover_the_commands_that_reject_opt_zero():
 
 def test_transport_records_the_frame_it_sent():
     """Provenance: the UI must be able to SHOW the request, not reconstruct it."""
-    from franklinwh_direct_connect_api.transport import LocalTransport
-    assert hasattr(LocalTransport, "last_request")
+    from franklinwh_direct_connect_api.transport import DirectConnectTransport
+    assert hasattr(DirectConnectTransport, "last_request")
 
 
 def test_device_state_enums_match_the_cloud():

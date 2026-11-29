@@ -75,13 +75,6 @@ try:
 except _metadata.PackageNotFoundError:   # pragma: no cover - uninstalled source tree
     __version__ = "0.0.0+unknown"
 
-#: ``LocalClient``/``LocalTransport`` predate the rename to "Direct Connect"
-#: (FranklinWH's own term for this protocol) and remain as aliases of the
-#: canonical classes — same objects, so ``isinstance`` and subclassing are
-#: unaffected. Removal in 0.5.0, with the ``franklinwh_local`` alias package.
-LocalClient = DirectConnectClient
-LocalTransport = DirectConnectTransport
-
 __all__ = [
     "Cmd",
     "CmdInfo",
@@ -103,8 +96,6 @@ __all__ = [
     "iter_pcap_frames",
     "DirectConnectTransport",
     "DirectConnectClient",
-    "LocalTransport",      # deprecated alias of DirectConnectTransport
-    "LocalClient",         # deprecated alias of DirectConnectClient
     "TransportError",
     "AccessoryNotInstalled",
     "Emulator",

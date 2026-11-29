@@ -13,7 +13,7 @@ import threading
 
 import pytest
 
-from franklinwh_direct_connect_api.client import LocalClient
+from franklinwh_direct_connect_api.client import DirectConnectClient
 from franklinwh_direct_connect_api.emulator import Emulator
 
 
@@ -24,8 +24,8 @@ def emulator():
     emu.stop()
 
 
-def _client(emu) -> LocalClient:
-    return LocalClient("127.0.0.1", emu.port, timeout=5.0)
+def _client(emu) -> DirectConnectClient:
+    return DirectConnectClient("127.0.0.1", emu.port, timeout=5.0)
 
 
 # -- the point of the exercise ----------------------------------------------

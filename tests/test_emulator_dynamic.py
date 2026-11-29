@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from franklinwh_direct_connect_api.client import LocalClient
+from franklinwh_direct_connect_api.client import DirectConnectClient
 from franklinwh_direct_connect_api.emulator import Emulator
 from franklinwh_direct_connect_api.synthetic import MODE_IDS, SyntheticSite
 
@@ -116,7 +116,7 @@ def dyn_emulator():
 
 def test_emulator_dynamic_serves_client(dyn_emulator):
     assert dyn_emulator.site is not None
-    with LocalClient("127.0.0.1", dyn_emulator.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", dyn_emulator.port, timeout=3.0) as c:
         manifest = c.login()
         assert manifest["IBG_SN"] == dyn_emulator.site.serial
         flow = c.power_flow()
@@ -142,10 +142,10 @@ def test_emulator_multi_apower():
     N serials, and each unit's cells/states differ (SoC stepped, DCDC follows state)."""
     import time
     from franklinwh_direct_connect_api import emulator
-    from franklinwh_direct_connect_api.client import LocalClient
+    from franklinwh_direct_connect_api.client import DirectConnectClient
     emu = emulator.Emulator("127.0.0.1", 19071, seed=7, units=3).start()
     try:
-        with LocalClient("127.0.0.1", 19071) as c:
+        with DirectConnectClient("127.0.0.1", 19071) as c:
             c.login()
             dc = c.device_check()
             assert dc["devNum"] == 3
@@ -219,7 +219,7 @@ def test_emulator_write_roundtrip_e2e():
     emu = Emulator(host="127.0.0.1", port=0, seed=7)
     emu.start()
     try:
-        with LocalClient("127.0.0.1", emu.port, timeout=3.0) as c:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=3.0) as c:
             c.login()
             assert len(c.smart_circuits()) and c.smart_circuits()["Sw2Name"]
             # toggle a circuit off — set_smart_circuit self-verifies via read-back
@@ -293,7 +293,7 @@ def test_emulator_serves_time_and_install_profile_over_the_wire():
     emu = Emulator(host="127.0.0.1", port=0, seed=11, tz_offset_hours=10)
     emu.start()
     try:
-        with LocalClient("127.0.0.1", emu.port, timeout=3.0) as c:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=3.0) as c:
             c.login()
             tl = c.time_location()
             assert tl.get("time") and tl.get("timezone") == 10

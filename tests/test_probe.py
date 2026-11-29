@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from franklinwh_direct_connect_api import catalog, probe
-from franklinwh_direct_connect_api.client import LocalClient
+from franklinwh_direct_connect_api.client import DirectConnectClient
 from franklinwh_direct_connect_api.emulator import Emulator
 
 CELL_CODE = 1507          # an unused gap code, stands in for the real BMS read
@@ -34,7 +34,7 @@ def emulator():
 
 @pytest.fixture
 def client(emulator):
-    with LocalClient("127.0.0.1", emulator.port, timeout=1.0, retries=0) as c:
+    with DirectConnectClient("127.0.0.1", emulator.port, timeout=1.0, retries=0) as c:
         c.login()
         yield c
 
@@ -115,7 +115,7 @@ def test_rejected_reply_is_distinguished_from_accepted_but_empty():
     emu = Emulator("127.0.0.1", 0,
                    extra={1511: lambda d: {"opt": 0, "result": 1, "reason": 4}}).start()
     try:
-        with LocalClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
             c.login()
             res = probe.probe_codes(c, [1511], [{"opt": 0}])[0]
         assert res.status == "rejected"
@@ -261,7 +261,7 @@ def test_default_matrix_includes_id_selectors():
 def test_id_gated_read_is_found_by_the_default_matrix():
     emu = Emulator("127.0.0.1", 0, extra={ID_CODE: _id_gated_reply}).start()
     try:
-        with LocalClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
             c.login()
             res = probe.probe_codes(c, [ID_CODE], probe.default_payloads([]),
                                     stop_on_hit=False)[0]
@@ -277,7 +277,7 @@ def test_plain_read_looks_like_data_but_is_an_empty_shell():
     """The trap: same keys, empty values. Must not be reported as the best hit."""
     emu = Emulator("127.0.0.1", 0, extra={ID_CODE: _id_gated_reply}).start()
     try:
-        with LocalClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=1.0, retries=0) as c:
             c.login()
             plain = probe.probe_codes(c, [ID_CODE], [{"opt": 0}])[0]
             both = probe.probe_codes(c, [ID_CODE],

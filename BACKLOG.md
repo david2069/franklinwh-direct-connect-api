@@ -168,7 +168,7 @@ fix. **Regression risk:** low; only widens redaction. S1, so a patch release on 
 
 ## DEF-SETGEN-ECHOES-V2L — `set_generator()` writes the V2L fields back, untested
 
-**Severity:** S2 (unverified hardware write; workaround: do not call it) · **Status:** QUEUED · **Filed:** 2026-11-26 · **Area:** client commands
+**Severity:** S2 (unverified hardware write; workaround: do not call it) · **Status:** RELEASED in 0.6.2 (2026-11-27) · **Filed:** 2026-11-26 · **Area:** client commands
 
 `set_generator()` (`client.py`) reads the whole 1901 block, patches the requested fields
 and writes every key back with `opt: 1`, dropping only `opt`/`result`/`reason`. On

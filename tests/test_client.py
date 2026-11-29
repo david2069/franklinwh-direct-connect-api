@@ -14,8 +14,8 @@ import threading
 import pytest
 
 from franklinwh_direct_connect_api import protocol
-from franklinwh_direct_connect_api.client import LocalClient
-from franklinwh_direct_connect_api.transport import LocalTransport, TransportError
+from franklinwh_direct_connect_api.client import DirectConnectClient
+from franklinwh_direct_connect_api.transport import DirectConnectTransport, TransportError
 
 EQUIP = "FAKEGATE90FJ09J6H4F2"
 
@@ -70,7 +70,7 @@ def broker():
 
 
 def test_login_and_power_flow(broker):
-    with LocalClient("127.0.0.1", broker.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", broker.port, timeout=3.0) as c:
         manifest = c.login()
         assert manifest["IBG_SN"] == EQUIP
         assert c.equip_no == EQUIP
@@ -80,14 +80,14 @@ def test_login_and_power_flow(broker):
 
 
 def test_generic_call(broker):
-    with LocalClient("127.0.0.1", broker.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", broker.port, timeout=3.0) as c:
         c.login()
         res = c.call(1117)
         assert res["result"] == 0
 
 
 def test_firmware_returns_version_block(broker):
-    with LocalClient("127.0.0.1", broker.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", broker.port, timeout=3.0) as c:
         fw = c.firmware()
         assert fw["IBG_SN"] == EQUIP           # serials + versions from the login manifest
         assert fw["protocolVer"] == "V1.11.01"
@@ -98,7 +98,7 @@ def test_set_der_comms_full_block_rmw():
     # Toggling one field sends the WHOLE 1205 block back, only that field changed,
     # and records prior state for revert. No self-verify (interface check is the CLI's job).
     from unittest.mock import MagicMock
-    c = LocalClient("host"); c._equip = EQUIP; c.transport = MagicMock()
+    c = DirectConnectClient("host"); c._equip = EQUIP; c.transport = MagicMock()
     prior = {"result": 0, "opt": 0, "enable": 0, "pin": "111115",
              "ip": "192.0.2.110", "port": 502, "sunsMdEn": 1}
     c.transport.request.side_effect = [
@@ -122,7 +122,7 @@ def test_set_der_comms_raises_on_rejection():
 def test_reboot_builds_full_block_1721(broker):
     # reboot must read the full block and write it back with reboot=1 (not a partial frame).
     from unittest.mock import MagicMock
-    c = LocalClient("host"); c._equip = EQUIP; c.transport = MagicMock()
+    c = DirectConnectClient("host"); c._equip = EQUIP; c.transport = MagicMock()
     c.transport.request.side_effect = [
         MagicMock(data_area={"result": 0, "opt": 0, "reboot": 0, "reset": 0, "update": 0}),
         MagicMock(data_area={"result": 0, "opt": 1}),
@@ -139,7 +139,7 @@ from unittest.mock import MagicMock  # noqa: E402
 
 
 def _mock_client(reply=None):
-    c = LocalClient("host")
+    c = DirectConnectClient("host")
     c._equip = EQUIP
     c.transport = MagicMock()
     c.transport.request.return_value.data_area = reply or {"result": 0, "opt": 3}
@@ -155,7 +155,7 @@ def test_set_mode_by_id_builds_1727_opt3():
 
 
 def test_set_mode_resolves_name_via_mode_list():
-    c = LocalClient("host"); c._equip = EQUIP
+    c = DirectConnectClient("host"); c._equip = EQUIP
     c.transport = MagicMock()
 
     def req(cmd, equip, data=None):
@@ -172,7 +172,7 @@ def test_set_mode_resolves_name_via_mode_list():
 
 
 def test_set_mode_unknown_name_raises():
-    c = LocalClient("host"); c._equip = EQUIP
+    c = DirectConnectClient("host"); c._equip = EQUIP
     c.transport = MagicMock()
     c.transport.request.return_value.data_area = {"list": [{"id": 1, "name": "TOU"}]}
     with pytest.raises(ValueError, match="unknown mode"):
@@ -194,7 +194,7 @@ def test_set_smart_circuit_builds_1409_rmw_block():
     # Full-block RMW: reads 1409, flags only the target MsgType, sets Mode/ProLoad,
     # writes the whole block back with opt=1, then re-reads to self-verify.
     from unittest.mock import MagicMock
-    c = LocalClient("host"); c._equip = EQUIP; c.transport = MagicMock()
+    c = DirectConnectClient("host"); c._equip = EQUIP; c.transport = MagicMock()
     prior = {"result": 0, "opt": 0, "reason": 0,
              "Sw1Mode": 0, "Sw1ProLoad": 1, "Sw1MsgType": 1, "Sw1Name": "Pump",
              "Sw2Mode": 0, "Sw2ProLoad": 1, "Sw2MsgType": 1,
@@ -220,7 +220,7 @@ def test_set_smart_circuit_builds_1409_rmw_block():
 def test_set_smart_circuit_ok_false_when_readback_disagrees():
     # result:0 but the read-back does NOT confirm → ok must be False (delayed-apply / mock).
     from unittest.mock import MagicMock
-    c = LocalClient("host"); c._equip = EQUIP; c.transport = MagicMock()
+    c = DirectConnectClient("host"); c._equip = EQUIP; c.transport = MagicMock()
     prior = {"result": 0, "opt": 0, "Sw1Mode": 0, "Sw1ProLoad": 1, "Sw1MsgType": 1}
     c.transport.request.side_effect = [
         MagicMock(data_area=dict(prior)),                  # read
@@ -241,7 +241,7 @@ def test_set_smart_circuit_rejects_bad_circuit():
 
 def test_set_mode_aliases_match_siblings():
     """tou / self / sc / backup aliases (shared with franklinwh-modbus/-cloud)."""
-    c = LocalClient("host"); c._equip = EQUIP
+    c = DirectConnectClient("host"); c._equip = EQUIP
     c.transport = MagicMock()
 
     def req(cmd, equip, data=None):
@@ -263,7 +263,7 @@ def test_set_mode_aliases_match_siblings():
 
 def test_new_named_reads(broker):
     """wifi_scan, smart_circuit_meter, event_block, generator all work via FakeBroker."""
-    with LocalClient("127.0.0.1", broker.port, timeout=3.0) as c:
+    with DirectConnectClient("127.0.0.1", broker.port, timeout=3.0) as c:
         c.login()
         for method in ("wifi_scan", "smart_circuit_meter", "event_block", "generator"):
             result = getattr(c, method)()
@@ -273,7 +273,7 @@ def test_new_named_reads(broker):
 def test_transport_retries_on_transient_error():
     # A transient failure (e.g. wifi drop / connection reset) should trigger a
     # reconnect + retry, not surface to the caller.
-    t = LocalTransport("host", retries=1, retry_backoff=0)
+    t = DirectConnectTransport("host", retries=1, retry_backoff=0)
     t._sock = object()  # pretend connected
     calls = {"n": 0}
     def flaky_send(*a, **k):
@@ -290,7 +290,7 @@ def test_transport_retries_on_transient_error():
 def test_transport_matches_error_frame_9999():
     from franklinwh_direct_connect_api.transport import ERROR_CMD
     from types import SimpleNamespace as NS
-    m = LocalTransport._matches
+    m = DirectConnectTransport._matches
     assert m(NS(cmd_type=ERROR_CMD), 1234) is True   # 9999 terminates any wait
     assert m(NS(cmd_type=1234), 1234) is True         # exact match
     assert m(NS(cmd_type=1235), 1234) is False        # wrong frame buffered
@@ -299,7 +299,7 @@ def test_transport_matches_error_frame_9999():
 
 def test_transport_login_retries_on_transient_error():
     # login is the entry point for every command, so it must retry too.
-    t = LocalTransport("host", retries=1, retry_backoff=0)
+    t = DirectConnectTransport("host", retries=1, retry_backoff=0)
     calls = {"n": 0}
     def flaky_login():
         calls["n"] += 1
@@ -315,7 +315,7 @@ def test_transport_login_retries_on_transient_error():
 
 
 def test_transport_raises_after_retries_exhausted():
-    t = LocalTransport("host", retries=2, retry_backoff=0)
+    t = DirectConnectTransport("host", retries=2, retry_backoff=0)
     t._sock = object()
     def always_fail(*a, **k):
         raise TransportError("boom")
@@ -327,7 +327,7 @@ def test_transport_raises_after_retries_exhausted():
 
 def test_grid_profile_fanout():
     """grid_profile() fans out to 1203 + 1211..1229 + 1251..1277 and aggregates results."""
-    c = LocalClient("host"); c._equip = EQUIP
+    c = DirectConnectClient("host"); c._equip = EQUIP
     c.transport = MagicMock()
 
     called_cmds: list[int] = []
@@ -358,7 +358,7 @@ def test_set_mode_resolves_via_scheduling_type_not_substring():
     Old code: 'tou' not in 'actewagl residential' -> ValueError.
     New code: scheduling_type==1 -> id 29287.
     """
-    c = LocalClient("host"); c._equip = EQUIP
+    c = DirectConnectClient("host"); c._equip = EQUIP
     c.transport = MagicMock()
 
     def req(cmd, equip, data=None):

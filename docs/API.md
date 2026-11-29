@@ -1,7 +1,7 @@
 # API Reference
 
 Auto-generated from the source docstrings. Everything below is importable from
-the top-level package, e.g. `from franklinwh_direct_connect_api import LocalClient`.
+the top-level package, e.g. `from franklinwh_direct_connect_api import DirectConnectClient`.
 
 ---
 
@@ -9,7 +9,7 @@ the top-level package, e.g. `from franklinwh_direct_connect_api import LocalClie
 
 The friendliest entry point: connect, log in, call named reads.
 
-::: franklinwh_direct_connect_api.client.LocalClient
+::: franklinwh_direct_connect_api.client.DirectConnectClient
 
 ---
 
@@ -17,7 +17,7 @@ The friendliest entry point: connect, log in, call named reads.
 
 Lower-level framed TCP client (login + request/response, full `Frame` objects).
 
-::: franklinwh_direct_connect_api.transport.LocalTransport
+::: franklinwh_direct_connect_api.transport.DirectConnectTransport
 
 ::: franklinwh_direct_connect_api.transport.TransportError
 
