@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-03
+
 ### Upgrade notes
 
 - **Generator writes now raise `AccessoryNotInstalled` while the generator is not
