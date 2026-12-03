@@ -86,6 +86,8 @@ class Emulator:
 
     #: Reserved for a real aGate and for the official FranklinWH Gateway Emulator.
     RESERVED_PORT = 9000
+    #: Inserted into generated serials so they cannot collide with the official emulator.
+    LITE_MARKER = "L"
 
     def __init__(self, host: str = "127.0.0.1", port: int = DEFAULT_PORT, *,
                  equip_no: str = DEFAULT_EQUIP, pcap: str | None = None,
@@ -111,7 +113,10 @@ class Emulator:
         # to answer from. ``--static`` (dynamic=False, no seed) keeps the canned/pcap path.
         self.site: SyntheticSite | None = None
         if dynamic and (seed is not None or not self.canned):
-            self.site = SyntheticSite(seed or 0, serial, tz_offset_hours=tz_offset_hours)
+            # marker "L": this lite mock's serials (MOCKL…/MFHPL…) never equal the
+            # FranklinWH Gateway Emulator's, which share the unmarked scheme (#66).
+            self.site = SyntheticSite(seed or 0, serial, tz_offset_hours=tz_offset_hours,
+                                      marker=self.LITE_MARKER)
             self.equip_no = self.site.serial
         elif serial is not None:
             self.equip_no = serial
