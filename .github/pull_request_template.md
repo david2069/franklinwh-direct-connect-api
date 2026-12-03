@@ -2,16 +2,23 @@
 
 <!-- One or two sentences. -->
 
-## Severity and nature
+## Issue, labels and cross-references
 
-<!-- For a defect fix: sev:S1-blocker | sev:S2-high | sev:S3-medium | sev:S4-low,
-     and nature:code | device | doc | test-gap | design-risk.
-     Label the PR to match.
+<!-- "Refs #N", never Fixes/Closes: merging labels the issue `fixed`; it is closed only
+     after the published package is checked (CLAUDE.md, "Issues").
+     Label the PR as the issue: a type (bug | enhancement | documentation | chore),
+     a severity (sev:S1-blocker | sev:S2-high | sev:S3-medium | sev:S4-low) and one area
+     (area:transport | protocol | client | catalog | cli | emulator | docs).
+     Optional nature: nature:code | device | doc | test-gap | design-risk.
 
-     These names match the severity table in CLAUDE.md ("Defect tracking and change
-     management") and the labels in this repo. They previously read
-     critical/major/minor/cosmetic, which matched neither -- so a PR author was asked
-     for a severity that did not exist as a label and did not appear in the rules. -->
+     Cross-reference everything related, both ways: the BACKLOG.md entry ID, issues here,
+     and issues or PRs in the Bridge, the Emulator or any other repo, as owner/repo#N.
+     If this changes what another repo sees, comment on its issue with this PR. -->
+
+Refs #
+
+- BACKLOG:
+- Related (other repos):
 
 ## Evidence
 

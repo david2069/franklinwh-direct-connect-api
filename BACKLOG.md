@@ -5,6 +5,64 @@ Status: `queued` → `planned` → `in-progress` → `done`.
 
 ---
 
+## Issue links — the six issues opened before 2026-12-03
+
+When this repo adopted the shared issue policy (2026-12-03), these six issues had no
+backlog entry, no labels and no activity since October. Each now has an entry here, and
+the issue links back to it. The detail stays in the issue; this is the design record.
+
+### DEF-TRANSPORT-RESENDS-WRITES — a timed-out write is sent again
+
+**Severity:** S2 (hardware write may apply twice; workaround: `retries=0` for writes) · **Status:** QUEUED · **Filed:** 2026-10-23 · **Area:** transport · **Issue:** #17
+
+Still true at `main` after 0.7.0. `DirectConnectTransport.request()` retries any request up to
+`self.retries` times (`DEFAULT_RETRIES = 2`, `transport.py:34`) after a timeout or reset,
+and does not distinguish writes (`opt:1`) from reads. Its own docstring calls aGate requests
+"idempotent set-to-value", which is an assumption. A timeout does not show the write was not
+applied. The Bridge's original report and its `retries=0` workaround are not found on its
+`origin/main` today (searched 2026-12-03); the issue body is the surviving record.
+**Fix (proposed):** no automatic resend of a write; reconnect, then raise a distinct error
+naming the cmdType, with resend opt-in per call. Regression risk: medium (transport, every write).
+
+### FEAT-SET-MODE-RESOLVED-ID — `set_mode()` should return the mode id it resolved
+
+**Severity:** S3 · **Status:** QUEUED · **Filed:** 2026-10-21 · **Area:** client · **Issue:** #16 · **Related:** Bridge #258 (open)
+
+Still true: `set_mode()` returns only the 1727 reply (`client.py`, `set_mode`), and the id it
+resolves via the private `_resolve_mode_id()` is not returned. The Bridge wants it so it can
+confirm the switch by polling `mode_list()["current_id"]`.
+
+### DEF-TRANSPORT-UNVALIDATED-PAYLOAD — an error frame or empty envelope can reach a caller as data
+
+**Severity:** S3 · **Status:** QUEUED (needs re-check against current code) · **Filed:** 2026-09-12 · **Area:** transport · **Issue:** #1
+
+`_matches()` still admits the generic `9999` error frame as a response (`transport.py`,
+`_matches`). Whether callers now reject it, and the empty-envelope case observed live, has not
+been re-checked since the issue was filed.
+
+### INFO-WRITE-PLANE-UNLOCK — which cmdType holds the Modbus write-plane / SPAN-Lumin unlock
+
+**Severity:** S4 (research) · **Status:** OPEN research · **Filed:** 2026-10-08 · **Area:** catalog · **Issue:** #2 · **Related:** DEF-RESERVED-SOC-RESEARCH; Bridge #311 (Debug Mode), #260
+
+Nine comments of evidence are on the issue; 1207 is the prime suspect. The 1821/1823/1825
+never-write rule applies to any test.
+
+### CHORE-PII-TOOLING — shared PII tooling and metadata
+
+**Severity:** S4 · **Status:** PARTLY DONE · **Filed:** 2026-10-13 · **Area:** docs · **Issue:** #4 · **Related:** franklinwh-cloud#16 (canonical PII policy)
+
+`tools/pii_check.py` exists (added 2026-10-14, PR #7), but CI does not run it and there is
+no pre-push hook. Metadata alignment is the owner's call.
+
+### FEAT-FIRMWARE-QUIRKS-FILE — firmware and model quirks file
+
+**Severity:** S3 · **Status:** QUEUED (owner decision 2026-10-29) · **Filed:** 2026-10-28 · **Area:** catalog · **Issue:** #18 · **Related:** franklinwh-modbus#91, #118 (the format to match)
+
+No quirks file exists yet. INFO-FW-B60-KEYMAP and `docs/FIRMWARE_MAP.md` hold findings that
+would go into it.
+
+---
+
 ## DEF-DOCS-STALE-CLAIMS — published docs contradict the code, each other, and the cloud library
 
 **Severity:** S3 (docs; nothing on the wire changes) · **Status:** QUEUED · **Filed:** 2026-11-26 · **Area:** docs
@@ -57,7 +115,7 @@ A read-only audit on 2026-11-26 checked the docs and catalog at `origin/main` a9
 
 ## FEAT-FW-CAPABILITIES — API and CLI report what this firmware actually returns
 
-**Severity:** S3 · **Status:** IN PROGRESS (2026-11-27: `accessories()`, the CLI command and the installed-only gate; V2L writes, `mode` and `manuSw` still need mapping) · **Filed:** 2026-11-26 · **Area:** client commands, CLI
+**Severity:** S3 · **Status:** IN PROGRESS (released in 0.7.0: `accessories()`, the CLI command and the installed-only gate; V2L writes, `mode` and `manuSw` still need mapping) · **Filed:** 2026-11-26 · **Area:** client commands, CLI · **Issue:** #59 (closed, 0.7.0) · **Related:** Bridge #848, #849, #875; Emulator #385
 
 The owner's request: "We need the api and cli to adapt to capabilities of each firmware". Key sets already differ by firmware: 1102 gained 4 keys and 1701 gained `gridImportLimit` between B30D06 and B60D00, and 1901 and 1301 carry the V2L keys on B60D00.
 
@@ -168,7 +226,7 @@ fix. **Regression risk:** low; only widens redaction. S1, so a patch release on 
 
 ## DEF-SETGEN-ECHOES-V2L — `set_generator()` writes the V2L fields back, untested
 
-**Severity:** S2 (unverified hardware write; workaround: do not call it) · **Status:** RELEASED in 0.6.2 (2026-11-27) · **Filed:** 2026-11-26 · **Area:** client commands
+**Severity:** S2 (unverified hardware write; workaround: do not call it) · **Status:** RELEASED in 0.6.2 (2026-11-27) · **Filed:** 2026-11-26 · **Area:** client commands · **Issue:** none (fixed before the issue policy was adopted, PR #50/#51 era)
 
 `set_generator()` (`client.py`) reads the whole 1901 block, patches the requested fields
 and writes every key back with `opt: 1`, dropping only `opt`/`result`/`reason`. On

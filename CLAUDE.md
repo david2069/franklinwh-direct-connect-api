@@ -317,11 +317,12 @@ working tree says. "It built" and "the file is there" are not verification.
 ## Defect tracking and change management
 
 The detailed policy lives in `franklinwh-modbus` at
-`.agents/policies/change_management.md` (effective 2026-03-18) and is the source; this is
-its Direct Connect reading.
+`.agents/policies/change_management.md` (effective 2026-03-18, **revised 2026-10-17** to align
+labels and issue lifecycle with the shared issue policy; read at `origin/develop` `b51e15b`) and
+is the source; this is its Direct Connect reading.
 
-**Queue first; fix in batches.** A defect or request is written down in
-`BACKLOG.md` before it is worked on. Only an S1 is fixed the moment it is reported. If asked to fix a non-S1 immediately, say it is queued,
+**Queue first; fix in batches.** A defect or request is written down before it is worked
+on: a GitHub issue (see **Issues** below), with its design notes in `BACKLOG.md`. Only an S1 is fixed the moment it is reported. If asked to fix a non-S1 immediately, say it is queued,
 offer to group it with the related items, and ask whether it is in fact a blocker.
 
 | Severity | Definition | Response |
@@ -366,22 +367,52 @@ policy, **do not merge past a failed or skipped gate without the owner's word in
 session — a relayed approval from another session does not count.** This repo was not
 reporting gates before 2026-10-31.
 
-**Issues.** The shared issue policy (`franklinwh-modbus-bridge` `docs/issue-policy.md`,
-accepted 2026-10-16) scopes itself to the two **bridges** by name, so it does not govern
-this library's queue — `BACKLOG.md` is the queue here, as `in_flight_work.md` is in
-`franklinwh-modbus`. Two of its rules are followed anyway, because they protect other
-people's repos: **a PR says `Refs #N`, never `Fixes`/`Closes`** (which would close an issue
-before anything is verified), and **a defect found in another repo gets an issue there when
-it is found**, not a message that leaves no trail.
+**Issues follow the shared issue policy** — `franklinwh-modbus-bridge` `docs/issue-policy.md`
+(accepted 2026-10-16), adopted here **2026-12-03** in the Direct Connect Bridge's reading of it
+(Bridge `CLAUDE.md`, read at `0057a25f`). Until then this repo treated `BACKLOG.md` as its
+only queue, on the claim that `franklinwh-modbus` did the same with `in_flight_work.md`. That
+was wrong: `franklinwh-modbus` has queued work as GitHub issues since its 2026-10-17 revision,
+and the Emulator adopted the policy on 2026-11-01. The result was six issues left unlabelled
+and untouched for weeks while the work moved on in `BACKLOG.md` (owner, 2026-12-03: *"Your
+issues are very bare and seem out-of-date"*).
 
-**This repo's `sev:` labels match the severity table above** — `sev:S1-blocker`,
-`sev:S2-high`, `sev:S3-medium`, `sev:S4-low`, plus `nature:*` and `chore`. They read
+- **When an issue is opened.** A defect gets an issue **when it is found**, including during
+  other work. Any other item gets one when it is picked into a batch. A PR that changes
+  behaviour without an issue is the exception, and says why.
+- **`BACKLOG.md` stays the design record** — the evidence, the plan, the history. Each entry
+  names its issue on the Status line (`· **Issue:** #N`), and the issue links back to the
+  entry by its ID. One without the other is how the two drifted apart.
+- **What an issue says.** What happened against what was expected; version and firmware;
+  real aGate or emulator (name which); masked evidence, quoted inline; how to reproduce, or
+  "not yet reproducible". A feature states the need before the solution. No PII, as in
+  "What evidence can be published".
+- **Labels at filing:** a type (`bug` / `enhancement` / `documentation` / `chore`), a
+  severity (`sev:S1-blocker` … `sev:S4-low`, by the table above) and one `area:` —
+  `area:transport`, `area:protocol`, `area:client`, `area:catalog`, `area:cli`,
+  `area:emulator`, `area:docs` (this library's functional areas, used for batching).
+  `nature:*` is optional. State labels: `untriaged`, `needs-info`, `blocked`, `fixed`,
+  `regression`, plus the stock `wontfix` and `duplicate`. A regression goes one severity up.
+- **Lifecycle.** PRs say `Refs #N`, never `Fixes`/`Closes`. At merge the issue is labelled
+  `fixed`. It is **closed only after the published package is checked** (see Releasing),
+  with a comment naming the version and what was checked. A `wontfix` or `duplicate`
+  closure gives the reason or the link. `needs-info` closes after 30 days without an answer.
+- **Triage** goes to the pinned **Triage log** issue, at session start and when a batch is
+  planned: what was opened, labelled, closed, and what is stale.
+- **Cross-reference everything, both ways** (owner, 2026-12-03: *"you should have
+  cross-referenced issues to the related repo issues or changes or defects"*). An issue, a PR
+  and a `BACKLOG.md` entry each link the related items: the backlog ID, the issues here,
+  **and the related issues in the Bridge, the Emulator or any other repo** (by full
+  `owner/repo#N`). When the work affects another repo, comment on that repo's issue with the
+  PR or release, so its trail is complete too. PR #56 removed the names Bridge #839 was
+  tracking and never mentioned it; #839 was found only afterwards.
+- **Defects found in another repo get an issue there**, with the evidence, when they are
+  found — not a message that leaves no trail. `franklinwh-modbus` change management §4.2
+  says the opposite ("Do not edit, comment on or file issues in another repo"); **that
+  clause is not adopted here**, on the owner's ruling of 2026-12-03.
+
+**Labels.** This repo's `sev:` labels match the severity table above. They read
 `critical`/`major`/`minor`/`cosmetic` until 2026-10-31, matching neither that table nor any
-other repo, so a PR author was asked for a severity that existed nowhere. The `area:*` and
-state labels (`untriaged`, `fixed`, `blocked`, `needs-info`, `regression`) belong to the
-bridges' issue policy and are **deliberately not adopted here**: `BACKLOG.md` is this
-library's queue, and the bridges' release areas are not this library's. Revisit only if this
-repo starts running its work through GitHub issues.
+other repo. The `area:` and state labels were added on 2026-12-03 with the policy.
 
 ## Keep the changelog current, and releasing
 
@@ -424,6 +455,8 @@ Assistant add-on, so a caller-visible change costs someone else a release.
   `.agents/policies/SOURCES.md`, `DEF-VERSION-DRIFT`).
 - **Verify the published package, not the branch** (§4 step 6): install the exact version
   from PyPI into a clean venv and re-run the check for each fixed item before closing it.
+  Then **close each `fixed` issue with a comment naming the version** and what was checked,
+  and comment the release on every related issue in the Bridge or Emulator.
 - **Tell the dependants** (§4 step 7): message the Bridge and Emulator sessions with the
   version and the upgrade notes. They decide when to move their pin. This is the one
   release step that is about someone else's repo, and the easiest to skip.
