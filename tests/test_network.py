@@ -113,7 +113,7 @@ def test_scan_ranks_and_collapses(site_emu):
     assert dup["signal_pct"] == 46 and dup["seen_count"] == 2
     assert not next(n for n in r["networks"] if n["ssid"] == "weak")["usable"]
     assert any("duplicate" in w for w in r["warnings"])
-    assert any("2.4 GHz" in w for w in r["warnings"])
+    assert any("conflict on 5 GHz" in w for w in r["warnings"])
     assert [n["ssid"] for n in net.scan_wifi(c, min_rssi=40)["networks"]] == [HOME, OTHER, "dup"]
 
 
@@ -186,7 +186,7 @@ def test_cli_scan_status_and_set_wifi(site_emu, capsys, monkeypatch):
     base = ["--host", "127.0.0.1", "--port", str(emu.port), "--retries", "0"]
     assert cli.main(base + ["network", "scan"]) == 0
     out = capsys.readouterr().out
-    assert HOME in out and "2.4 GHz" in out
+    assert HOME in out and "conflict on 5 GHz" in out
     assert cli.main(base + ["network", "status"]) == 0
     out = capsys.readouterr().out
     assert "4G Mobile" in out

@@ -33,7 +33,7 @@ What is recorded on Direct Connect (reference aGate, V12R02B65D00, 2026-12-04, i
 Transports, per FranklinWH "4G Data Plan Operating Manual" Version 1.1.01, issued 2023-03-22
 (aGate X Communications Methods; pages supplied by the owner, 2026-12-04): Ethernet is
 Method 1 (recommended; the household cable goes to the EMS module's **Eth2** port), Wi-Fi
-Method 2 (2.4 GHz only), 4G Method 3 ("recommended only as backup"; a SIM is factory-fitted
+Method 2 (the manual says 2.4 GHz only; see BAND_WARNING for the conflict), 4G Method 3 ("recommended only as backup"; a SIM is factory-fitted
 and needs a data plan). The owner, 2026-12-04: 4G is always the fallback unless it is the
 only connection to the FranklinWH cloud. Which of the 1117 ``eth0``/``eth1`` keys is the
 manual's Eth2 is not established.
@@ -68,12 +68,22 @@ UNASSIGNED_IPS = (None, "", "0.0.0.0")
 UNVERIFIED_FALLBACK_KEYS = ("eth0", "eth1")
 #: franklinwh-cloud's default target-signal floor (DEFAULT_MIN_RSSI).
 DEFAULT_MIN_RSSI = 30
-#: 2.4 GHz only: FranklinWH "4G Data Plan Operating Manual" Version 1.1.01, issued
-#: 2023-03-22, aGate X Communications Methods, Method 2 ("aGate X supports only 2.4Ghz Wifi
-#: connectivity"). Also the System Installation Guide p.59, as cited by franklinwh-cloud.
-BAND_WARNING = ("The aGate joins 2.4 GHz Wi-Fi only (FranklinWH 4G Data Plan Operating Manual "
-                "v1.1.01, 2023-03-22, Method 2). The scan reports no band, so a 5 GHz-only SSID cannot be "
-                "filtered out.")
+#: Wi-Fi band: FranklinWH's own documents CONFLICT, and nothing has been measured here.
+#: * 2.4 GHz only: "4G Data Plan Operating Manual" Version 1.1.01, issued 2023-03-22, Method 2
+#:   ("aGate X supports only 2.4Ghz Wifi connectivity"); the AU support FAQ "What if the app's
+#:   main page shows no grid connection?" ("the aGate X does not support 5GHz
+#:   communications"); the System Installation Guide p.59, as cited by franklinwh-cloud.
+#: * 2.4 GHz and 5 GHz: AU support "Connecting your FranklinWH system to the internet",
+#:   Wifi Connection, "Supported Standards: 2.4GHz, 5GHz"; "Not Supported: Captive portals,
+#:   Enterprise security" (no revision shown; supplied by the owner, 2026-12-04, who reports
+#:   it is FranklinWH's latest website update, i.e. newer than the 2023 manual). The AU FAQ
+#:   above, on the same site, still says no 5 GHz.
+#: No join to a 5 GHz network has been recorded on this aGate.
+BAND_WARNING = ("FranklinWH documents conflict on 5 GHz: the 4G Data Plan Operating Manual "
+                "v1.1.01 (2023-03-22) says 2.4 GHz only; the newer support page 'Connecting "
+                "your FranklinWH system to the internet' lists 2.4 GHz and 5 GHz. The scan reports "
+                "no band. Captive portals and enterprise security are not supported (same "
+                "support page).")
 
 
 def redact(ssid: str | None) -> str:
