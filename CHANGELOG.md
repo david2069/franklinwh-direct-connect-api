@@ -6,6 +6,29 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **A write that gets no reply is no longer sent again** (#17). Before, any request that
+  timed out or lost its connection was resent up to `retries` times, writes included, so one
+  `set_mode()` could reach the aGate three times. Now a write is sent once. If no reply comes,
+  the client reconnects and raises **`WriteUnconfirmed`**, which names the cmdType. Whether
+  the aGate applied the write is unknown, so read the value back. Reads still retry as before.
+  - `WriteUnconfirmed` is a `TransportError`, so `except TransportError` still catches it.
+    Code that caught **`TimeoutError`** around a write will no longer catch it.
+  - A request counts as a read when its `opt` is 0, or for the mode list (1725 `opt:1`).
+    Anything else, including a dataArea with no `opt`, is treated as a write.
+  - To resend anyway, pass `resend=True` to `call()` or `transport.request()`.
+  - A `retries=0` client used as a workaround for writes is no longer needed.
+- **The aGate's generic `9999` error frame now raises `GatewayRejected`** (#1). Before, it
+  was returned as if it were the reply, so a caller could read an error body as data.
+  `GatewayRejected` is a `TransportError` and carries `cmd_type` and the frame's `data_area`.
+  Current firmware has not been recorded sending 9999.
+
+### Fixed
+
+- `reboot()` no longer risks sending the reboot write up to three times when the connection
+  drops (#17).
+
 ## [0.8.0] — 2026-12-03
 
 ### Upgrade notes

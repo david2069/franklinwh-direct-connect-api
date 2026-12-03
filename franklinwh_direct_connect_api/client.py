@@ -213,9 +213,18 @@ class DirectConnectClient:
         return {k: manifest[k] for k in self.FIRMWARE_FIELDS if k in manifest}
 
     # -- generic -------------------------------------------------------------
-    def call(self, cmd: int, data_area: dict | None = None) -> dict[str, Any]:
-        """Issue any request cmdType and return the response dataArea."""
-        return dict(self.transport.request(cmd, self.equip_no, data_area).data_area)
+    def call(self, cmd: int, data_area: dict | None = None, *,
+             resend: bool | None = None) -> dict[str, Any]:
+        """Issue any request cmdType and return the response dataArea.
+
+        A write that gets no reply is not sent again; it raises ``WriteUnconfirmed``
+        (``resend=True`` opts in to resending). A ``9999`` error frame raises
+        ``GatewayRejected``. See ``DirectConnectTransport.request``.
+        """
+        if resend is None:      # keep the 3-argument call, which callers' test doubles mock
+            return dict(self.transport.request(cmd, self.equip_no, data_area).data_area)
+        return dict(self.transport.request(cmd, self.equip_no, data_area,
+                                           resend=resend).data_area)
 
     # -- named reads ---------------------------------------------------------
     def power_flow(self) -> dict[str, Any]:

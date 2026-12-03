@@ -281,9 +281,10 @@ def test_transport_retries_on_transient_error():
         if calls["n"] == 1:
             raise TransportError("connection closed by peer")
     t.send_frame = flaky_send
-    t.recv_frame = lambda **k: "FRAME"
+    reply = protocol.Frame(1302, "EQUIP", {"opt": 0, "result": 0})
+    t.recv_frame = lambda **k: reply
     t._reconnect = lambda: setattr(t, "_sock", object())
-    assert t.request(1301, "EQUIP", {"opt": 0}) == "FRAME"
+    assert t.request(1301, "EQUIP", {"opt": 0}) is reply
     assert calls["n"] == 2  # failed once, retried once, succeeded
 
 

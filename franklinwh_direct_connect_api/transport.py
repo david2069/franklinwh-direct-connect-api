@@ -50,6 +50,54 @@ class TransportError(RuntimeError):
     pass
 
 
+class WriteUnconfirmed(TransportError):
+    """A write was sent and no reply came back, so whether the aGate applied it is unknown.
+
+    The transport does **not** send a write again after a timeout or a dropped connection
+    (issue #17): a missing reply does not show the write was not applied, and a resend could
+    apply it twice or race a slow first apply. It reconnects (so the next call works) and
+    raises this instead. Read the value back to learn what happened, or pass
+    ``resend=True`` to :meth:`DirectConnectTransport.request` to opt in to resending.
+    """
+
+    def __init__(self, cmd_type: int, cause: BaseException):
+        self.cmd_type = cmd_type
+        self.cause = cause
+        super().__init__(
+            f"write {cmd_type} sent, no reply ({cause}); not resent. "
+            f"Whether it was applied is unknown: read it back.")
+
+
+class GatewayRejected(TransportError):
+    """The aGate answered a request with its generic ``9999`` error frame (issue #1).
+
+    Before this change that frame was returned to the caller as if it were the reply.
+    ``data_area`` holds the error frame's body as received.
+    """
+
+    def __init__(self, cmd_type: int, data_area: Any):
+        self.cmd_type = cmd_type
+        self.data_area = data_area
+        super().__init__(f"request {cmd_type} answered with error frame {ERROR_CMD}: {data_area!r}")
+
+
+#: Requests with a non-zero ``opt`` that are recorded as reads, so are safe to resend.
+#: 1725 ``opt:1`` is the mode-list read (``DirectConnectClient.mode_list``).
+_READS_WITH_NONZERO_OPT = frozenset({(1725, 1)})
+
+
+def is_resendable(cmd_type: int, data_area: Any) -> bool:
+    """True if a request may be sent again after a timeout: a read, by its ``opt``.
+
+    Anything else is treated as a write, including a dataArea with no ``opt`` and any
+    unrecognised non-zero ``opt``. That errs towards not resending.
+    """
+    if not isinstance(data_area, dict) or "opt" not in data_area:
+        return False
+    opt = data_area["opt"]
+    return opt == 0 or (int(cmd_type), opt) in _READS_WITH_NONZERO_OPT
+
+
 class DirectConnectTransport:
     """
     Synchronous framed TCP client.
@@ -223,13 +271,20 @@ class DirectConnectTransport:
     #: The most recent ``{"cmdType", "dataArea"}`` actually put on the wire.
     last_request: dict | None = None
 
-    def request(self, cmd_type: int, equip_no: str, data_area: Any | None = None) -> Frame:
+    def request(self, cmd_type: int, equip_no: str, data_area: Any | None = None, *,
+                resend: bool | None = None) -> Frame:
         """Send a request and return its paired response frame.
 
-        On a transient failure (timeout, connection reset) the transport
-        reconnects (re-logging in if a login was performed) and retries, up to
-        ``self.retries`` times. aGate requests here are idempotent set-to-value
-        operations, so a retry cannot double-apply a change.
+        On a transient failure (timeout, connection reset) the transport reconnects
+        (re-logging in if a login was performed). A **read** (``opt`` 0, see
+        :func:`is_resendable`) is then sent again, up to ``self.retries`` times.
+
+        A **write is not sent again** once it has gone out: the transport reconnects and
+        raises :class:`WriteUnconfirmed`, because a missing reply does not show the write
+        was not applied (#17). Pass ``resend=True`` to opt in to resending it.
+
+        If the aGate answers with its generic ``9999`` error frame, this raises
+        :class:`GatewayRejected` rather than returning that frame as the reply (#1).
         """
         # Record the frame we are about to send, so callers can SHOW what was sent
         # rather than asking anyone to trust a reconstruction. Overwritten per call.
@@ -239,20 +294,35 @@ class DirectConnectTransport:
         if data_area is None:
             data_area = {"opt": 0}
         want = catalog.response_for(cmd_type)
+        if resend is None:
+            resend = is_resendable(cmd_type, data_area)
         with self._lock:
-            return self._request_locked(cmd_type, equip_no, data_area, want)
+            fr = self._request_locked(cmd_type, equip_no, data_area, want, resend)
+        if fr.cmd_type == ERROR_CMD and want != ERROR_CMD:
+            raise GatewayRejected(cmd_type, fr.data_area)
+        return fr
 
     def _request_locked(self, cmd_type: int, equip_no: str, data_area: Any,
-                        want: int | None) -> Frame:
+                        want: int | None, resend: bool = True) -> Frame:
         last: Exception | None = None
         for attempt in range(self.retries + 1):
+            sent = False
             try:
                 if self._sock is None:
                     self._reconnect()
+                sent = True     # from here on, part or all of the frame may be on the wire
                 self.send_frame(cmd_type, equip_no, data_area)
                 return self.recv_frame(want_cmd=want)
             except (TransportError, TimeoutError, OSError) as e:
                 last = e
+                if sent and not resend:
+                    _log.warning("write %s sent, no reply (%s); reconnecting, NOT resending",
+                                 cmd_type, e)
+                    try:
+                        self._reconnect()
+                    except (TransportError, TimeoutError, OSError) as re:
+                        _log.warning("reconnect after unconfirmed write failed: %s", re)
+                    raise WriteUnconfirmed(cmd_type, e) from e
                 if attempt < self.retries:
                     _log.warning("request %s failed (%s); reconnecting (attempt %d/%d)",
                                  cmd_type, e, attempt + 1, self.retries)
