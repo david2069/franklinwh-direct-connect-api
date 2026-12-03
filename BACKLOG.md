@@ -13,7 +13,7 @@ the issue links back to it. The detail stays in the issue; this is the design re
 
 ### DEF-TRANSPORT-RESENDS-WRITES — a timed-out write is sent again
 
-**Severity:** S2 (hardware write may apply twice; workaround: `retries=0` for writes) · **Status:** QUEUED · **Filed:** 2026-10-23 · **Area:** transport · **Issue:** #17
+**Severity:** S2 (hardware write may apply twice; workaround: `retries=0` for writes) · **Status:** FIXED on `fix/transport-no-write-resend` (2026-12-03), unreleased · **Filed:** 2026-10-23 · **Area:** transport · **Issue:** #17
 
 Still true at `main` after 0.7.0. `DirectConnectTransport.request()` retries any request up to
 `self.retries` times (`DEFAULT_RETRIES = 2`, `transport.py:34`) after a timeout or reset,
@@ -23,6 +23,12 @@ applied. The Bridge's original report and its `retries=0` workaround are not fou
 `origin/main` today (searched 2026-12-03); the issue body is the surviving record.
 **Fix (proposed):** no automatic resend of a write; reconnect, then raise a distinct error
 naming the cmdType, with resend opt-in per call. Regression risk: medium (transport, every write).
+**Done (2026-12-03):** `transport.is_resendable()` treats `opt` 0 and 1725 `opt:1` as reads and
+everything else as a write. A write that was sent and got no reply reconnects and raises
+`WriteUnconfirmed`; `resend=True` opts in. A failure before anything was sent still retries.
+Tested on the in-process `Emulator` with a silent handler (`tests/test_transport_writes.py`),
+and the tests fail with the fix disabled. Whether the real aGate applies a write it never
+answers is still not established; the emulator models only the missing reply.
 
 ### FEAT-SET-MODE-RESOLVED-ID — `set_mode()` should return the mode id it resolved
 
@@ -34,7 +40,7 @@ confirm the switch by polling `mode_list()["current_id"]`.
 
 ### DEF-TRANSPORT-UNVALIDATED-PAYLOAD — an error frame or empty envelope can reach a caller as data
 
-**Severity:** S3 · **Status:** QUEUED (needs re-check against current code) · **Filed:** 2026-09-12 · **Area:** transport · **Issue:** #1
+**Severity:** S3 · **Status:** PART 1 FIXED on `fix/transport-no-write-resend` (2026-12-03): a `9999` frame now raises `GatewayRejected`. PART 2 (the empty `result:0` envelope) still QUEUED; it needs a live re-check before any validation is added · **Filed:** 2026-09-12 · **Area:** transport · **Issue:** #1
 
 `_matches()` still admits the generic `9999` error frame as a response (`transport.py`,
 `_matches`). Whether callers now reject it, and the empty-envelope case observed live, has not

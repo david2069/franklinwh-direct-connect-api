@@ -52,7 +52,8 @@ from .protocol import (
     encode_frame,
     iter_pcap_frames,
 )
-from .transport import DirectConnectTransport, TransportError
+from .transport import (DirectConnectTransport, GatewayRejected, TransportError,
+                        WriteUnconfirmed)
 from .discover import (
     HostResult,
     PortResult,
@@ -97,6 +98,8 @@ __all__ = [
     "DirectConnectTransport",
     "DirectConnectClient",
     "TransportError",
+    "WriteUnconfirmed",
+    "GatewayRejected",
     "AccessoryNotInstalled",
     "Emulator",
     "HostResult",
