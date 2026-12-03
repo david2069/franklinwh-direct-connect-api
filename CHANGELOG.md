@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **`network status` now judges "Write safety" for a Wi-Fi write**, as `set-wifi` does,
+  instead of against the transport in use. On 4G it used to warn "No fallback", although a
+  Wi-Fi write leaves 4G carrying traffic. It now reads "Wi-Fi write: 4g carries traffic if it
+  fails", and warns only when nothing but Wi-Fi is available. The 2.4 GHz warning now cites
+  the FranklinWH 4G Data Plan Operating Manual v1.1.01 (2023-03-22).
+
 ## [0.10.0] — 2026-12-04
 
 ### Added

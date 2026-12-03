@@ -189,7 +189,8 @@ def test_cli_scan_status_and_set_wifi(site_emu, capsys, monkeypatch):
     assert HOME in out and "2.4 GHz" in out
     assert cli.main(base + ["network", "status"]) == 0
     out = capsys.readouterr().out
-    assert "4G Mobile" in out and "No fallback" in out      # as the cloud CLI printed on 4G, 00:37
+    assert "4G Mobile" in out
+    assert "Wi-Fi write: 4g carries traffic if it fails" in out   # on 4G a Wi-Fi write is safe
     rc = cli.main(base + ["network", "set-wifi", "--ssid", HOME, "--use-stored", "--yes",
                           "--verify-timeout", "5"])
     out = capsys.readouterr()
@@ -205,3 +206,10 @@ def test_cli_status_json_has_no_credentials(site_emu, capsys):
     body = capsys.readouterr().out
     assert json.loads(body)["active"]["key"] == "4g"
     assert PW not in body and AP_PW not in body and site.writes == []
+
+
+def test_status_warns_only_when_nothing_but_wifi(site_emu, capsys):
+    site, emu, _ = site_emu(net_type=3, wifi_ip="192.0.2.110", sw4g=0)
+    assert cli.main(["--host", "127.0.0.1", "--port", str(emu.port), "network", "status"]) == 0
+    out = capsys.readouterr().out
+    assert "A Wi-Fi write could strand this gateway" in out

@@ -30,6 +30,14 @@ What is recorded on Direct Connect (reference aGate, V12R02B65D00, 2026-12-04, i
 * ``currentNetType`` 3 was read with Wi-Fi carrying traffic; 4 with 4G carrying it
   (owner's 1113 read, 2026-12-03). The labels for 1 and 2 (Ethernet) are franklinwh-cloud's.
 
+Transports, per FranklinWH "4G Data Plan Operating Manual" Version 1.1.01, issued 2023-03-22
+(aGate X Communications Methods; pages supplied by the owner, 2026-12-04): Ethernet is
+Method 1 (recommended; the household cable goes to the EMS module's **Eth2** port), Wi-Fi
+Method 2 (2.4 GHz only), 4G Method 3 ("recommended only as backup"; a SIM is factory-fitted
+and needs a data plan). The owner, 2026-12-04: 4G is always the fallback unless it is the
+only connection to the FranklinWH cloud. Which of the 1117 ``eth0``/``eth1`` keys is the
+manual's Eth2 is not established.
+
 Credentials: 1111 returns the stored Wi-Fi and AP passwords in plain text. Nothing here
 prints or returns them; ``wirelog`` already redacts them on the wire log.
 """
@@ -60,10 +68,12 @@ UNASSIGNED_IPS = (None, "", "0.0.0.0")
 UNVERIFIED_FALLBACK_KEYS = ("eth0", "eth1")
 #: franklinwh-cloud's default target-signal floor (DEFAULT_MIN_RSSI).
 DEFAULT_MIN_RSSI = 30
-#: 2.4 GHz only: FranklinWH System Installation Guide p.59, as cited by franklinwh-cloud.
-BAND_WARNING = ("The aGate joins 2.4 GHz networks only (Installation Guide p.59, as cited by "
-                "franklinwh-cloud). The scan reports no band, so a 5 GHz-only SSID cannot "
-                "be filtered out.")
+#: 2.4 GHz only: FranklinWH "4G Data Plan Operating Manual" Version 1.1.01, issued
+#: 2023-03-22, aGate X Communications Methods, Method 2 ("aGate X supports only 2.4Ghz Wifi
+#: connectivity"). Also the System Installation Guide p.59, as cited by franklinwh-cloud.
+BAND_WARNING = ("The aGate joins 2.4 GHz Wi-Fi only (FranklinWH 4G Data Plan Operating Manual "
+                "v1.1.01, 2023-03-22, Method 2). The scan reports no band, so a 5 GHz-only SSID cannot be "
+                "filtered out.")
 
 
 def redact(ssid: str | None) -> str:

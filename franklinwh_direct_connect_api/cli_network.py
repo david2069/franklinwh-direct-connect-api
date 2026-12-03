@@ -78,10 +78,15 @@ def render_status(state: dict) -> None:
         _kv(i["key"], f"{'enabled ' if i['enabled'] else 'disabled'} "
                       f"{'link up  ' if i['link'] else 'link down'} "
                       f"{(i.get('ip') or '—'):<16}{sig}  {'  '.join(flags)}")
-    fallbacks = [t for t in state["available_transports"] if t != a.get("key")]
+    # Judged for the write this tool offers (Wi-Fi), as set-wifi's preflight judges it, not
+    # against the transport in use. On 4G a Wi-Fi write leaves 4G carrying traffic.
+    pre = net.network_write_preflight(state, "wifi")
     print("\nWrite safety")
-    print(f"  ✓ Fallback available: {', '.join(fallbacks)}" if fallbacks else
-          "  ⚠ No fallback: a network write could strand this gateway.")
+    if pre["passed"]:
+        print(f"  ✓ Wi-Fi write: {', '.join(pre['fallbacks'])} carries traffic if it fails")
+    else:
+        print("  ⚠ Wi-Fi write: no other transport could carry traffic if it fails. "
+              "A Wi-Fi write could strand this gateway.")
 
 
 def cmd_status(args) -> int:
