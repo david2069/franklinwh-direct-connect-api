@@ -84,6 +84,12 @@ def test_the_write_reply_echoes_opt_1(client):
     assert client.offgrid()["opt"] == 0
 
 
-def test_the_state_enum_is_documented():
+def test_the_state_labels_do_not_hide_the_firmware_conflict():
+    """#65: steady on-grid read 2 on B30D06 (capture) and 0 on B65D00 (live read)."""
     assert catalog.OFFGRID_STATE == {
-        0: "Transitioning", 1: "Off-grid", 2: "Grid-connected"}
+        0: "Grid-connected or transitioning (firmware-dependent)",
+        1: "Off-grid", 2: "Grid-connected"}
+    obs = {(fw[:12], cond): v for fw, _, _, cond, v, _ in catalog.OFFGRID_STATE_OBSERVATIONS}
+    assert obs[("V12R02B30D06", "steady on-grid")] == 2
+    assert obs[("V12R02B65D00", "steady on-grid")] == 0
+    assert "Transitioning" != catalog.OFFGRID_STATE[0]

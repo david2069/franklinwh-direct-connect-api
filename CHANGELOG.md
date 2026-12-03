@@ -15,8 +15,17 @@ uses [Semantic Versioning](https://semver.org/).
   fixture that pinned an exact serial from this emulator needs the new value. Passing an
   explicit `serial` is unaffected. (#66)
 
+- **`catalog.OFFGRID_STATE[0]` no longer reads "Transitioning".** It reads "Grid-connected
+  or transitioning (firmware-dependent)". The old label came from one app capture on
+  V12R02B30D06, where a 0 appeared only on a write reply. On V12R02B65D00 a steady,
+  grid-connected aGate reads 0 (live read, 2026-12-03). Anything that showed
+  "Transitioning" for a 0 was mislabelling a normal on-grid gateway on that firmware.
+  The records behind the labels are in the new `catalog.OFFGRID_STATE_OBSERVATIONS`. (#65)
+
 ### Added
 
+- `catalog.OFFGRID_STATE_OBSERVATIONS`: the firmware, date, source, condition, value and
+  count of each hardware record of `offgridState`. (#65)
 - `SyntheticSite(..., marker=...)`: up to four letters or digits inserted after the
   `MOCK`/`MFHP` prefix of the generated serials. The default (`""`) keeps the existing
   output exactly. (#66)
