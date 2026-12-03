@@ -35,6 +35,9 @@ uses [Semantic Versioning](https://semver.org/).
   `opt`/`result`/`reason` codes seen. It holds no values and no serials.
   - It covers `V12R02B30D06_260304`, from an app capture: 16 cmdTypes, both reads and writes.
   - It covers `V12R02B60D00_260924`, derived from live reads: 13 cmdTypes, reads only.
+  - It covers `V12R02B65D00_261113`, from a read-only live capture on 2026-12-03: 34
+    cmdTypes, reads only, one sample each. 1205, 1211–1277 and 1303 got no reply and are
+    listed with that reason.
   - Every other catalogued cmdType is listed as uncaptured.
 
   The FranklinWH Gateway Emulator checks its replies against this file

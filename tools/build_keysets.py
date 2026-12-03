@@ -35,6 +35,17 @@ OUT = Path(__file__).resolve().parent.parent / "franklinwh_direct_connect_api" /
 
 B30 = "V12R02B30D06_260304"
 B60 = "V12R02B60D00_260924"
+B65 = "V12R02B65D00_261113"
+B65_RECORDING = {
+    "id": "b65d00-live-capture-2026-12-03",
+    "kind": "read-only live capture of the reference aGate with this library (two runs, one sample each)",
+    "date": "2026-12-03",
+}
+B65_EXCLUDED = {1109: "not sent: triggers a WiFi scan", 1721: "not sent: reboot",
+                1501: "not sent: maintenance", 1503: "not sent: maintenance",
+                1727: "not sent: opt 3 sets the mode", 1821: "not sent: never-write family",
+                1823: "not sent: never-write family", 1825: "not sent: never-write family",
+                1207: "not sent: unconfirmed", 1209: "not sent: unconfirmed"}
 
 B30_RECORDING = {
     "id": "b30d06-app-capture-2026-06-19",
@@ -175,7 +186,30 @@ def derive_b60(b30: dict) -> dict:
     return dict(sorted(cmds.items(), key=lambda kv: int(kv[0])))
 
 
-def build(b30_path: str) -> dict:
+def from_live_runs(paths: list[str]) -> tuple[dict, dict]:
+    """B65D00: JSON written by the 2026-12-03 capture script ({login, cmds:{cmd:{req, reply|error}}})."""
+    cmds: dict[str, dict] = {}
+    failed: dict[str, str] = {}
+    for i, path in enumerate(paths):
+        run = json.loads(Path(path).read_text())
+        if i == 0 and isinstance(run.get("login"), dict):
+            e = summarise([({"opt": 0, "minProtocolVer": "V1.00.00"}, run["login"])])
+            e["recording"] = B65_RECORDING["id"]
+            cmds["1101"] = {"read": e}
+        for cmd, v in run["cmds"].items():
+            if "reply" in v and isinstance(v["reply"], dict):
+                e = summarise([(v["req"], v["reply"])])
+                e["recording"] = B65_RECORDING["id"]
+                cmds[cmd] = {"read": e}
+                failed.pop(cmd, None)
+            elif cmd not in cmds:
+                err = v.get("error", "")
+                failed[cmd] = ("timed out" if "imed out" in err else
+                               "not answered: session already closed" if "Broken pipe" in err else err)
+    return dict(sorted(cmds.items(), key=lambda kv: int(kv[0]))), failed
+
+
+def build(b30_path: str, b65_paths: list[str] | None = None) -> dict:
     b30 = from_capture(b30_path)
     b60 = derive_b60(b30)
     catalogued = sorted(catalog.CATALOG)
@@ -185,7 +219,7 @@ def build(b30_path: str) -> dict:
         out.update({str(k): v for k, v in (extra or {}).items()})
         return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
-    return {
+    out = {
         "schema": 1,
         "about": ("Reply key sets per firmware and cmdType, from recordings of the reference "
                   "aGate. Key names and protocol codes only: no values, no serials. A cmdType "
@@ -205,14 +239,27 @@ def build(b30_path: str) -> dict:
                            "Write exchanges are not recorded on this firmware.")},
         },
     }
+    if b65_paths:
+        b65, failed = from_live_runs(b65_paths)
+        why = {**{str(k): v for k, v in B65_EXCLUDED.items()},
+               **{k: f"no reply on 2026-12-03: {v}" for k, v in failed.items()}}
+        out["firmware"][B65] = {
+            "recordings": [B65_RECORDING], "cmds": b65, "uncaptured": uncaptured(b65, why),
+            "note": ("One sample per cmdType, reads only. On 2026-12-03 the first run lost the "
+                     "aGate after 1205 timed out (cause not established); 1205 and 1211-1277 "
+                     "were then skipped."),
+        }
+    return out
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--b30", required=True, help="the B30D06 capture (kept outside git)")
+    ap.add_argument("--b65", nargs="*", default=[],
+                    help="the 2026-12-03 B65D00 capture runs (JSON, kept outside git)")
     ap.add_argument("--out", default=str(OUT))
     a = ap.parse_args(argv)
-    data = build(a.b30)
+    data = build(a.b30, a.b65)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(data, indent=1, sort_keys=False) + "\n")
     fw = data["firmware"]
