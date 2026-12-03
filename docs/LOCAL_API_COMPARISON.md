@@ -16,10 +16,10 @@ differs. They are **not** forks of each other.
 | Client methods | 57 public methods | ~10 |
 | Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (4 are marked UNCONFIRMED: 1207, 1209, 1823, 1825) | 44-command table (names/opcodes) |
 | Reads (battery cells, PE, energy, TOU, generator…) | ✅ deep | ⚠️ a few high-level queries |
-| Writes / control (mode, circuits, generator, off-grid, DER, Debug Mode) | ✅ 7 writes, most self-verifying (see the caveat below) | ⚠️ SunSpec-Modbus enable only |
+| Writes / control (mode, circuits, generator, off-grid, DER, Debug Mode, Wi-Fi) | ✅ 8 writes, most self-verifying (see the caveat below) | ⚠️ SunSpec-Modbus enable only |
 | Emulator / mock aGate | ✅ dynamic, multi-aPower | ❌ |
 | LAN discovery / scan | ✅ | ❌ |
-| CLI | ✅ 88 subcommands on 0.7.0: 86 commands (20 purpose-built + 66 generated per cmdType) plus the aliases `bms` and `mode_page` | ❌ |
+| CLI | ✅ 90 subcommands: 87 commands (21 purpose-built + 66 generated per cmdType) plus the aliases `bms`, `mode_page` and `net` | ❌ |
 | Docstrings & worked examples | ✅ rich (65 docstring blocks in `client.py` alone) | ✅ README example |
 | Documentation | layered (usage/API/mapping) + verified catalog | one excellent protocol README |
 

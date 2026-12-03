@@ -6,6 +6,27 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`network` command and `network` module: what the aGate is connected on, a Wi-Fi scan,
+  and putting it back on Wi-Fi** (#78). These mirror the franklinwh-cloud `network`
+  command over Direct Connect.
+  - `network status`: the active transport, each interface, and whether a fallback exists.
+    The aGate's own AWS and internet flags are shown raw and not acted on.
+  - `network scan`: visible networks by signal, with repeated names collapsed to the
+    strongest. It takes about 15 s.
+  - `network set-wifi --ssid X --use-stored`: the app's **Confirm**, which re-sends the
+    network and password the aGate already stores. `--ssid X` alone is the app's
+    **Configure**, and prompts for the password.
+    - Every write runs a preflight first, and is refused unless another transport could
+      take over.
+    - After the write, it polls until the aGate is on that network.
+    - Passwords are never printed or returned.
+  - Recorded so far over Direct Connect: re-sending the stored network was accepted with the
+    link unchanged (2026-12-04, V12R02B65D00). Joining a different network, and a switch
+    from 4G back to Wi-Fi, have not yet been run over Direct Connect.
+- `WRITES["set_wifi"]` (1111 `opt:1`).
+
 ## [0.9.0] — 2026-12-03
 
 ### Upgrade notes

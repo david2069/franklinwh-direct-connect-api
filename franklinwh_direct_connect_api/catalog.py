@@ -425,6 +425,15 @@ WRITES: dict[str, dict] = {
                 "reboot, after which the gateway resumes listening on TCP port 502 (verified 2026-07-25). Exposed with confirm + 4G "
                 "pre-warning + subnet re-discovery.",
     },
+    "set_wifi": {
+        "cmd": 1111, "opt": 1, "fields": ["wifi_SSID", "wifi_Pw", "ap_SSID", "ap_Pw"],
+        "note": "Join or re-assert a Wi-Fi network (network.switch_to_wifi). ap_SSID/ap_Pw "
+                "are echoed from the 1111 read. Re-asserting the stored network was "
+                "accepted (result:0) on V12R02B65D00, 2026-12-04, link unchanged. A "
+                "different SSID, and a 4G->Wi-Fi switch, are NOT yet run over Direct "
+                "Connect (the cloud 337 counterpart did switch 4G->Wi-Fi, 2026-12-04). An "
+                "accepted write is not a working link.",
+    },
 }
 
 #: Writes the aGate ACCEPTS (``result:0``) and then silently ignores. A ``result:0``
