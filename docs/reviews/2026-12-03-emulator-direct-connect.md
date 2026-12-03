@@ -108,7 +108,7 @@ generator writes are refused while it is not installed
 | 1 | WRONG, high | The B60 profile lacks the measured 1301/1901 V2L keys | Emulator #392 |
 | 2 | MISSING, high | 37 cmdTypes answer `reason:4`, including some the aGate is recorded answering (1111, 1117, the network bundle, the compliance block 1251–1277) | Emulator #393 (filed as 36; this run counts 37 with 1103) |
 | 3 | WRONG, medium | The B60 1701 block lacks `csipAuxFallbackExportLimit`. The Bridge writes the whole block back | Emulator #392 |
-| 4 | CONFLICT | The Emulator returns `offgridState` 0 when grid-connected. This library documents 2 for grid-connected, and the record behind that enum value has not been traced | Emulator #394 |
+| 4 | CONFLICT | The Emulator returns `offgridState` 0 when grid-connected. This library documents 2 for grid-connected (`catalog.OFFGRID_STATE`: an app capture, V12R02B30D06, 16 request/reply pairs, one site, one cycle). The Emulator cites one live 1723 read on the same firmware (2026-10-15) returning 0 while grid-connected, and this library's own older pre-flight note (`BACKLOG.md`, 2026-10-03, unsourced) also says 0. Settling it needs one read-only 1723 on a grid-connected aGate | Emulator #394 |
 | 5 | WRONG, low | The B30 login manifest has 21 keys against 23 measured | Emulator #395 |
 | 6 | PROTOCOL | It never sends the 9999 error frame and closes the connection instead. Current firmware has not been shown to send 9999 either | — |
 | 7 | MODEL | No session checks: no login enforcement, no `equipNo` check. The aGate's behaviour is unmeasured | — |
