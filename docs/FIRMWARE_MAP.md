@@ -26,9 +26,11 @@ those recordings rather than picking one.
 !!! note "2026-12-03: the reference aGate has moved on to `V12R02B65D00_261113`"
     It read `V12R02B60D00_260924` on 2026-11-27 (BACKLOG `DEF-RESERVED-SOC-RESEARCH`,
     T-RESERVE-DEBUG result) and `V12R02B65D00_261113` on 2026-12-03 (the library
-    session's read; the firmware string only). **No B65D00 key-set capture exists yet**:
-    nothing on this page, and nothing in `keysets.json`, describes what B65D00 returns.
-    Do not assume it matches B60D00.
+    session's read). A read-only capture the same day recorded **34 cmdTypes** on B65D00
+    (one sample each, reads only; in `keysets.json`). On the 13 cmdTypes recorded on both,
+    **B65D00's key sets equal B60D00's** (key names only; values not compared). `1205`,
+    `1211`–`1277` and `1303` gave no reply that day, and the first run lost the aGate for
+    about two minutes after `1205` timed out — cause not established. One site, one sample.
 
 ---
 
@@ -179,7 +181,7 @@ cmdTypes on this firmware; codes outside it were not swept (BACKLOG `INFO-FW-B60
 - `1109`, `1113` and `1727` on the later firmware, and the write exchanges (each needs the
   owner, and `1727` is a mode switch).
 - The six cmdTypes absent from both sides.
-- A **B65D00** reading of all of it (see the note at the top).
+- On B65D00: `1205`, `1211`–`1277` and `1303` (no reply on 2026-12-03; see the note at the top).
 
 The honest summary: **the protocol version moved; four keys were added to the login
 manifest, two to the install profile, two to `1301` and eight to `1901`; nine other

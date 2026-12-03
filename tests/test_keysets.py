@@ -9,7 +9,7 @@ from franklinwh_direct_connect_api import catalog, keysets
 
 DATA = keysets.load()
 FW = DATA["firmware"]
-B30, B60 = "V12R02B30D06_260304", "V12R02B60D00_260924"
+B30, B60, B65 = "V12R02B30D06_260304", "V12R02B60D00_260924", "V12R02B65D00_261113"
 RAW = (Path(keysets.__file__).parent / "data" / "keysets.json").read_text()
 
 
@@ -22,7 +22,7 @@ def entries():
 
 def test_firmwares_and_schema():
     assert DATA["schema"] == 1
-    assert set(keysets.firmwares()) == {B30, B60}
+    assert set(keysets.firmwares()) == {B30, B60, B65}
     for f in FW.values():
         ids = {r["id"] for r in f["recordings"]}
         assert ids and all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["date"]) for r in f["recordings"])
@@ -53,7 +53,7 @@ def test_no_serials_addresses_or_values():
     assert not re.search(r"\b\d{8}[A-Z]\d{2}[A-Z]\d{8}\b", RAW)          # aGate serial shape
     assert not re.search(r"MOCK|MFHP|\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b", RAW)
     assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", RAW)            # IPv4
-    assert not re.search(r"V1[0-9]R\d\dB\d\dD\d\d_(?!260304|260924)", RAW)  # only the two firmwares
+    assert not re.search(r"V1[0-9]R\d\dB\d\dD\d\d_(?!260304|260924|261113)", RAW)  # only the two firmwares
 
 
 # Counts stated in the live-read records the B60D00 sets are derived from.
@@ -108,3 +108,18 @@ def test_recorded_order_is_the_wire_order():
     # The capture's 1102 begins opt, result, reason, IBG_SN (first-seen order, not sorted).
     assert list(keysets.reply_keys(B30, 1101))[:4] == ["opt", "result", "reason", "IBG_SN"]
     assert FW[B30]["cmds"]["1101"]["read"]["list_items"]["FHP_SN"] == "string"
+
+
+# B65D00: live capture 2026-12-03, one sample each, reads only.
+@pytest.mark.parametrize("cmd,n", [(1301, 41), (1701, 23), (1901, 42), (1101, 27), (1723, 6)])
+def test_b65_counts_match_the_capture(cmd, n):
+    assert len(keysets.reply_keys(B65, cmd)) == n
+
+
+def test_b65_records_what_failed_and_what_was_not_sent():
+    unc = FW[B65]["uncaptured"]
+    assert unc["1205"].startswith("no reply") and unc["1303"].startswith("no reply")
+    assert unc["1721"] == "not sent: reboot" and unc["1727"].startswith("not sent")
+    assert keysets.reply_keys(B65, 1205) is None
+    assert all(e["read"]["key_order"] == "recorded" for e in FW[B65]["cmds"].values())
+    assert "write" not in {k for e in FW[B65]["cmds"].values() for k in e}
