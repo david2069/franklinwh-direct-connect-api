@@ -668,7 +668,7 @@ Round to the same precision as the Highest/Lowest lines it sits under.
 
 ## EPIC-NETWORK-DIAGNOSTICS — replicate the Cloud API's network config + troubleshooting tooling, locally
 
-**Status:** QUEUED
+**Status:** PARTLY DONE (0.10.0: status, scan, set-wifi) · **Issue:** #78
 **Filed:** 2026-09-19
 **Related:** [[INFO-VOIDSTARR-XREF]] · surfaces in `franklinwh-local-bridge` (Health tab)
 
@@ -688,9 +688,12 @@ flaky gateway or a fresh install needs.
   `NETWORK_CONNECTIVITY_DESIGN.md`, `NETWORK_PROBE_TEST_PLAN.md`.
 
 ### What we already have locally (the raw reads)
-`network_interfaces` (317), `network_switches` (341), `wifi_config` (337),
-`connectivity` (339, AWS/internet reachability), `wifi_scan` (335). These are the
-inputs; what's missing is the **analysis + troubleshooting** layer on top.
+`network_interfaces` 1117 (cloud 317), `network_switches` 1119 (cloud 341), `wifi_config`
+1111 (cloud 337, writable), `connectivity` 1113 (cloud 339), `wifi_scan` 1109 (cloud 335).
+(Corrected 2026-12-04: this list used to give the cloud numbers as the local ones.)
+**Built in 0.10.0 (#78):** `network status`, `network scan`, `network set-wifi`
+(`--use-stored` = the app's Confirm). Still to build: the connectivity monitor, the snapshot
+and diff, and Bridge surfacing.
 
 ### What to build
 1. **Connectivity test + monitor** — a `diagnose`/`connectivity` command wrapping 339
