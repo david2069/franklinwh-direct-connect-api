@@ -155,7 +155,7 @@ source .venv/bin/activate      # 2. activate it  (Windows: .venv\Scripts\activat
 pip install franklinwh-direct-connect-api
 
 franklinwh-direct-connect --version     # 3. verify
-# franklinwh-direct-connect 0.4.0
+# franklinwh-direct-connect 0.7.0   (or whatever version pip installed)
 ```
 
 To work on it instead, install the checkout editable — add `[test]` for the pytest suite:
@@ -291,6 +291,24 @@ franklinwh-direct-connect -i 192.0.2.110 device_states --id 1      # DSP/main/PE
 Called **without** `id` they return the same keys with empty or zero values
 (`result=1 reason=-1`) — easy to misread as "this command returns nothing".
 
+### Accessories (generator, V2L)
+
+```bash
+franklinwh-direct-connect -i 192.0.2.110 accessories          # generator and V2L state
+franklinwh-direct-connect -i 192.0.2.110 accessories --json
+```
+
+`client.accessories()` (0.7.0) reports each accessory as installed, not installed, or not
+reported, from the keys this firmware returns: on firmware without the V2L keys, V2L reads
+"not reported", not "off". Generator mode and start-control labels come from app-driven
+mapping on one site (V12R02B60D00); other values are returned raw, and the measurement
+fields are returned raw with no meaning established.
+
+The generator writes (`set_generator()`, `set_generator_soc()`, `set_generator_window()`,
+`set_generator_exercise()`) raise **`AccessoryNotInstalled`** before anything is sent while
+`1901 genEn` does not read 1. `set_generator(genEn=...)` itself is exempt, so the flag stays
+settable.
+
 ### Connecting (Direct Connection)
 
 The aGate exposes TCP/9000 on its **own WiFi hotspot** — the same "Direct
@@ -323,10 +341,13 @@ Detects open **TCP 9000** (sendMqtt) and **TCP 502** (Modbus), and by default
 ### Test without hardware (emulator)
 
 ```bash
-franklinwh-direct-connect emulate               # fake aGate replaying captured data
-# then, in another shell:
-franklinwh-direct-connect --host 127.0.0.1 power_flow
+franklinwh-direct-connect emulate               # fake aGate with synthetic data, on port 19000
+# then, in another shell (the CLI's --port defaults to 9000, so name the emulator's):
+franklinwh-direct-connect --host 127.0.0.1 --port 19000 power_flow
 ```
+
+The emulator synthesises its replies from a deterministic per-seed site model; no capture
+is bundled. It is a development aid, not evidence of what the real aGate returns.
 
 ## CLI
 
@@ -504,8 +525,13 @@ franklinwh_direct_connect_api/
   bms.py         per-cell battery rendering for the `battery` command
   probe.py       read-only cmdType sweep with a payload matrix
   proxy.py       transparent decoding relay
+  wirelog.py     request/response wire log: optional redaction, truncated, size-capped
+  keysets.py     reader for data/keysets.json (recorded reply key sets per firmware)
+  data/          keysets.json
 tests/           pytest suite (emulator- and capture-driven)
-docs/            the published guide (mkdocs): USAGE, PROTOCOL, API, CLOUD_MAPPING
+tools/           pii_check.py, build_keysets.py, make_smoke_fixture.py
+docs/            the published guide (mkdocs): USAGE, PROTOCOL, API, CLOUD_MAPPING,
+                 LOCAL_API_COMPARISON, FIRMWARE_MAP, SESSION_DESIGN, reviews/
 ```
 
 ## License

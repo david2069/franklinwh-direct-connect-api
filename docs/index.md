@@ -106,6 +106,9 @@ over the local broker channel. `franklinwh-direct-connect` speaks it directly.
 - :material-api: **[API Reference](API.md)** — auto-generated from the source
   docstrings.
 - :material-scale-balance: **[Compare: the two Local API libraries](LOCAL_API_COMPARISON.md)** — this library vs `voidstarr/franklinwh_local`.
+- :material-test-tube: **[Emulator review (baseline 2026-12-03)](reviews/2026-12-03-emulator-direct-connect.md)** —
+  how faithfully the FranklinWH Gateway Emulator answers this library's Direct Connect
+  reads, as of that date.
 
 </div>
 
@@ -115,8 +118,10 @@ over the local broker channel. `franklinwh-direct-connect` speaks it directly.
 pip install franklinwh-direct-connect-api
 ```
 
-No aGate to hand? Run the emulator and point any of this at `127.0.0.1` instead — only
-the two lines marked *live* need real hardware.
+No aGate to hand? Run the emulator and point any of this at `127.0.0.1` port `19000`
+instead — `DirectConnectClient("127.0.0.1", port=19000)`, or `--port 19000` on the CLI,
+whose `--port` defaults to the real aGate's 9000. Only the two lines marked *live* need
+real hardware.
 
 ```python
 from franklinwh_direct_connect_api import DirectConnectClient

@@ -12,9 +12,23 @@ as "FranklinWH changed X in release Y".
 | | |
 |---|---|
 | **Earlier** | `IBG_VER V12R02B30D06_260304` — from a packet capture of the official app |
-| **Later** | `IBG_VER V12R02B60D00_260924` — from a read on 2026-10-31 |
+| **Later** | `IBG_VER V12R02B60D00_260924` — from a read-only login on 2026-10-31 and a read-only key comparison on 2026-11-26 |
 | **Apart** | roughly six months |
 | **Hardware** | identical. Nothing swapped between the two. |
+
+**Machine-readable form.** The key sets behind §3 and §6 are published per firmware in
+`franklinwh_direct_connect_api/data/keysets.json`, read with
+`franklinwh_direct_connect_api.keysets` (`firmwares()`, `reply_keys(firmware, cmd)`,
+`load()`; see the [API reference](API.md#recorded-reply-key-sets)). The file names the
+recordings each firmware's key sets came from; if this page and the file disagree, check
+those recordings rather than picking one.
+
+!!! note "2026-12-03: the reference aGate has moved on to `V12R02B65D00_261113`"
+    It read `V12R02B60D00_260924` on 2026-11-27 (BACKLOG `DEF-RESERVED-SOC-RESEARCH`,
+    T-RESERVE-DEBUG result) and `V12R02B65D00_261113` on 2026-12-03 (the library
+    session's read; the firmware string only). **No B65D00 key-set capture exists yet**:
+    nothing on this page, and nothing in `keysets.json`, describes what B65D00 returns.
+    Do not assume it matches B60D00.
 
 ---
 
@@ -24,12 +38,12 @@ as "FranklinWH changed X in release Y".
 protocolVer   V1.11.03  ->  V1.12.02
 ```
 
-**This is the finding that explains the others.** Both commands known to have changed their
-key set did so across this boundary. If a key set varies, `protocolVer` is the field most
+**This is the finding that explains the others.** All four commands known to have changed
+their key set (`1102`, `1701`, `1301`, `1901`) did so across this boundary. If a key set varies, `protocolVer` is the field most
 likely to predict it — more so than `IBG_VER`, which moves for reasons that do not affect
 the wire.
 
-**Unverified:** that `protocolVer` *causes* or reliably signals key-set changes. Two
+**Unverified:** that `protocolVer` *causes* or reliably signals key-set changes. Four
 commands across one upgrade is a correlation, not a rule. But it is the right field to
 record and to test against.
 
@@ -80,7 +94,7 @@ hardware rather than firmware. Two readings on one device; not proof.
 because `D81` → `D00` alongside a build increase (`B07` → `B12`) resembles a reset, but
 nothing confirms the letters' meaning.
 
-## 3. Key-set changes — two commands, both confirmed
+## 3. Key-set changes — four commands, all confirmed
 
 ### `1102` login manifest: 23 keys → 27 keys
 
@@ -98,9 +112,9 @@ site. That `PE_HW_VER` *indexes that table* is **inferred** — aGate codes run 
 aPower codes 0–7, two separate spaces, and a hardware-revision field that happened to read
 2 would look identical.
 
-### `1701`/`1702` install profile: `gridImportLimit` absent → present
+### `1701`/`1702` install profile: 21 keys → 23 keys
 
-**Earlier, 21 keys**, no `gridImportLimit`, across four replies:
+**Earlier, 21 keys**, across four replies:
 
 ```
 airSwitchCur  electricSupply  electricSys  fhpRatePower  genRatePower
@@ -109,41 +123,68 @@ isPcsDischgEn  isThreePhaseInstall  kwRatePower  ratedGridHz  ratedGridVolt
 solarInstallState  solarInvManu  solarInvRatePower  opt  result  reason
 ```
 
-**Later:** `gridImportLimit` present, reading `-1`. **Partial evidence** — that is a single
-field reported by the Direct Connect Bridge session from a raw read on 2026-10-24, not a
-full `1702` of my own. **The rest of the later key set is unknown.**
+**Later, 23 keys** (read-only live read, 2026-11-26, BACKLOG `INFO-FW-B60-KEYMAP`):
+**added** `gridImportLimit` and `csipAuxFallbackExportLimit`; **removed: none.**
+
+This corrects the earlier version of this page, which reported a single added key
+(`gridImportLimit`, reading `-1`) from one field the Direct Connect Bridge session read on
+2026-10-24. The full 2026-11-26 read has two. **What `csipAuxFallbackExportLimit` means is
+not established** — its value is not interpreted anywhere in this library, and the name is
+not its meaning.
+
+### `1301` and `1901`: the V2L keys
+
+Also from the 2026-11-26 read, compared with the earlier capture:
+
+- **`1301`:** 39 → 41 keys — added `v2lModeEnable`, `v2lRunState`.
+- **`1901`:** 34 → 42 keys — added `v2LCarRatedPower`, `v2LModeCtrl`, `v2LModeEnable`,
+  `v2LRunState`, `v2LStartTimeout`, `v2lAccessMethod`, `v2lChargeEna`, `v2lOutVoltLevel`.
+- Removed: none, in either.
+
+The case differs between commands: `1301` spells `v2lModeEnable`/`v2lRunState`, while
+`1901` spells five of its keys `v2L…` (including `v2LModeEnable`/`v2LRunState`) and three
+`v2l…` (`v2lAccessMethod`, `v2lChargeEna`, `v2lOutVoltLevel`). What the keys mean is in §6, so far as it is known.
 
 ---
 
 ## 4. What this document cannot tell you
 
-**The comparison is complete for `1102` only.** Both sides exist for exactly one command.
-
 | | Earlier firmware | Later firmware |
 |---|---|---|
-| `1102` | full | full |
-| `1702` | full (21 keys) | one key, third-party |
-| the other 30 cmdTypes | full | **nothing** |
+| `1102` | full (23 keys) | full (27 keys, 2026-10-31) |
+| `1302`, `1702`, `1902` | full | full (2026-11-26) — **changed**, see §3 |
+| `1112`, `1118`, `1120`, `1410`, `1412`, `1724`, `1726`, `1830`, `1904` | full | full (2026-11-26) — **unchanged** key sets |
+| `1110` (wifi scan) | full | not read |
+| `1114` (connectivity) | full | timed out once, not retried — not evidence it was removed |
+| `1728` (mode set) | write reply | not read (a write; reads only on this firmware) |
 
 The capture holds 32 cmdTypes: `1101/1102`, `1109/1110`, `1111/1112`, `1113/1114`,
 `1117/1118`, `1119/1120`, `1301/1302`, `1409/1410`, `1411/1412`, `1701/1702`, `1723/1724`,
-`1725/1726`, `1727/1728`, `1829/1830`, `1901/1902`, `1903/1904`. **For every one of those
-except `1102` there is no later-firmware reading at all**, so this document cannot say
-whether they changed. Absence of a reported change is not evidence of no change.
+`1725/1726`, `1727/1728`, `1829/1830`, `1901/1902`, `1903/1904`. Thirteen of its sixteen
+requests now have a later-firmware reading. **Write exchanges are not recorded on the later
+firmware at all**, so nothing here says whether a write reply's key set changed.
+
+"Unchanged" means the same key names. Values, units and meanings were not compared.
 
 Also absent from both sides: `1105/1106 device_check`, `1709/1710 relay_status`,
 `1831/1832 battery_modules`, `1303/1304 energy_history`, `1407/1408 tou_schedule`,
 `1707/1708 ibg_run_status`. Never exercised by the recorded app session.
 
+A read-only gap sweep on 2026-11-26 (same firmware) sent the 335 uncatalogued odd codes in
+1101–1909, `opt` 0 or absent only: all 335 were rejected. That band has no new read
+cmdTypes on this firmware; codes outside it were not swept (BACKLOG `INFO-FW-B60-KEYMAP`).
+
 ## 5. What would complete it
 
-One read-only session on the current firmware, capturing the same 32 cmdTypes the earlier
-capture holds, would turn a one-command comparison into a real map. It needs the owner's
-go-ahead and the aGate roll call, and it is a read throughout — no `opt:1` anywhere.
+- `1109`, `1113` and `1727` on the later firmware, and the write exchanges (each needs the
+  owner, and `1727` is a mode switch).
+- The six cmdTypes absent from both sides.
+- A **B65D00** reading of all of it (see the note at the top).
 
-Until then the honest summary is: **the protocol version moved, four keys were added to
-the login manifest, one key was added to the install profile, and seven of eleven component
-firmwares advanced. Everything else is unobserved.**
+The honest summary: **the protocol version moved; four keys were added to the login
+manifest, two to the install profile, two to `1301` and eight to `1901`; nine other
+commands kept their key sets; and seven of eleven component firmwares advanced.** All on
+one site, one upgrade path.
 
 ---
 
@@ -186,10 +227,10 @@ are listed so nobody reads them as mapped: `1901 curr`, `volt`, `freq`, `power`,
 ### Key set
 
 `1901` on this firmware returned 42 keys, including `mode`, `curr`, `volt`, `freq`,
-`power`, `genpowerGen` and seven `v2L*`/`v2l*` keys. `1301` carries `v2lModeEnable` and
-`v2lRunState`. **The earlier firmware's `1902` has not been compared yet** — the earlier
-capture holds one, but it has not been read for these keys, so nothing here says when they
-appeared.
+`power`, `genpowerGen` and eight `v2L*`/`v2l*` keys. `1301` carries `v2lModeEnable` and
+`v2lRunState`. All ten V2L keys are absent from the earlier firmware's capture (§3), so
+they appeared somewhere between `V12R02B30D06` and `V12R02B60D00` on this site; which
+release in between added them is not known.
 
 ### Vendor documents, and where they differ from the app
 
@@ -213,7 +254,8 @@ each time, V2L keys unchanged (2026-11-26, one site).
 ---
 
 *Evidence: a packet capture of the official app against the reference aGate
-(`V12R02B30D06_260304`), and an owner-approved read-only login on 2026-10-31
-(`V12R02B60D00_260924`). No serials, no site identifiers. The capture became readable only
+(`V12R02B30D06_260304`), an owner-approved read-only login on 2026-10-31
+(`V12R02B60D00_260924`), and a read-only key comparison on 2026-11-26 (same firmware;
+BACKLOG `INFO-FW-B60-KEYMAP`). No serials, no site identifiers. The capture became readable only
 after the pcap decoder was fixed — before that it decoded 12 frames of 335 and reported
 success, so any earlier conclusion drawn from it is suspect.*

@@ -75,7 +75,7 @@ exhaustive local sweep, not merely unfound.
 | `get_runtime_data()` | `1707 ibg_run_status` | ✅ mapped |
 | `get_power_info()` | `1709 relay_status` | ✅ mapped |
 | `get_stats()` `remoteSolar*` | `1903 solar_pv` | ✅ partial |
-| `force_charge()` / `force_discharge()` (VPP) | — | ⛔ cloud-only |
+| `force_charge()` / `force_discharge()` (VPP) | — (the command); `1707` (the state) | ⛔ the force command is cloud-only. The VPP **state** is readable locally: `1707 ibgRunStatus == 9`, not `1301 run_status` — one observation, one site, a Modbus-originated force (relayed from the Direct Connect Bridge; see [PROTOCOL.md](PROTOCOL.md#power_flow-1301-run_status-vs-mode-dont-confuse-them)) |
 | `get_backup_history()`, `get_charge_history()` | — | ⛔ cloud-only (server-side records) |
 | `get_power_control_settings()` — import/export caps | `1701` (read) | Readable locally (`gridSoftLimit`, `gridHardLimit`, `gridExportEnable`, …). Local write unverified; enforcement untested — see PROTOCOL.md |
 | Pricing, tariff plans, utilities, geography, run log, warranty, notifications | — | ⛔ cloud-only (portal/account) |
@@ -105,7 +105,7 @@ exhaustive local sweep, not merely unfound.
 |---|---|
 | local cmdTypes catalogued | 70 |
 | …with a cloud equivalent | 53 |
-| …local-only | 17 (5 of them UNCONFIRMED) |
+| …local-only | 17 (4 of them UNCONFIRMED) |
 | cloud sendMqtt codes | 13 |
 | …with a local equivalent | 11 |
 | …cloud-only | 2 (`211 type 3`, `327`) |

@@ -14,12 +14,12 @@ differs. They are **not** forks of each other.
 | License | MIT | MIT |
 | Focus | full data layer + control + tooling + emulator | transport + command table |
 | Client methods | 57 public methods | ~10 |
-| Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (5 are marked UNCONFIRMED) | 44-command table (names/opcodes) |
+| Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (4 are marked UNCONFIRMED: 1207, 1209, 1823, 1825) | 44-command table (names/opcodes) |
 | Reads (battery cells, PE, energy, TOU, generator…) | ✅ deep | ⚠️ a few high-level queries |
 | Writes / control (mode, circuits, generator, off-grid, DER, Debug Mode) | ✅ 7 writes, most self-verifying (see the caveat below) | ⚠️ SunSpec-Modbus enable only |
 | Emulator / mock aGate | ✅ dynamic, multi-aPower | ❌ |
 | LAN discovery / scan | ✅ | ❌ |
-| CLI | ✅ 88 subcommands (17 purpose-built + one per cmdType) | ❌ |
+| CLI | ✅ 88 subcommands on 0.7.0: 86 commands (20 purpose-built + 66 generated per cmdType) plus the aliases `bms` and `mode_page` | ❌ |
 | Docstrings & worked examples | ✅ rich (65 docstring blocks in `client.py` alone) | ✅ README example |
 | Documentation | layered (usage/API/mapping) + verified catalog | one excellent protocol README |
 
@@ -104,9 +104,10 @@ discards. See [the table in USAGE](USAGE.md#writes-from-the-library).
 * **Discovery** — LAN scan for gateways on TCP 9000 with a real login handshake.
 * **Proxy / pcap decode / analyze** — a transparent decoding relay and offline capture
   tooling.
-* **CLI** — 17 purpose-built subcommands (`battery`, `mode`, `tou`, `energy_rollup`,
-  `grid_profile`, `der_comms`, `scan`, `health`, `emulate`, `probe`, …) plus one
-  generated per catalogued cmdType — 87 in total on 0.4.0.
+* **CLI** — 20 purpose-built subcommands (`battery`, `mode`, `tou`, `energy_rollup`,
+  `grid_profile`, `der_comms`, `debug_mode`, `accessories`, `scan`, `health`, `emulate`,
+  `probe`, `call`, …) plus 66 generated, one per remaining catalogued cmdType — 86 commands
+  on 0.7.0, 88 subcommand names with the aliases `bms` and `mode_page`.
 
 Not in this library, and listed here only because people look for it: Home Assistant
 entities, MQTT discovery, a REST API and a web UI are the
@@ -161,12 +162,13 @@ success is verified. voidstarr's code is clean and typed with a solid README exa
 the per-call documentation is lighter.
 
 **Examples.** A quick-start in the README, a how-to in `docs/USAGE.md`, and — uniquely —
-a **CLI of 88 subcommands** that is itself a set of worked examples: every command is a
+a **CLI of 86 commands** that is itself a set of worked examples: every command is a
 call into the library you can read, run offline against the emulator, or point at real
 hardware.
 
-**The reference application — the Local Bridge, real-world example writ large.**
-The companion **`franklinwh-local-bridge`** is not a toy demo; it is a complete
+**The reference application — the Direct Connect Bridge, real-world example writ large.**
+The companion **[`franklinwh-direct-connect-bridge`](https://github.com/david2069/franklinwh-direct-connect-bridge)**
+(formerly `franklinwh-local-bridge`) is not a toy demo; it is a complete
 application built on this library, and the best documentation of what the library can do:
 
 * A **FastAPI service** — a REST API over this library, a per-gateway polling
@@ -214,6 +216,8 @@ the framing is invisible to everything above it.
 
 *Credit: the per-serial seed formula and the `CommunicationCmd` enum are the work of
 `voidstarr/franklinwh_local` (MIT). Written 2026-09-19; this library's counts re-measured
-against 0.4.0 on 2026-10-15. Figures for voidstarr's library are as read on the earlier
+against 0.4.0 on 2026-10-15, and the CLI and UNCONFIRMED counts again against 0.7.0 on
+2026-12-03. The counts in the table are asserted against the code by
+`tests/test_comparison_claims.py`. Figures for voidstarr's library are as read on the earlier
 date and were not re-checked — both libraries evolve, so re-check the repos for current
 coverage.*

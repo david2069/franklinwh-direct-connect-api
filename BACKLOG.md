@@ -65,7 +65,7 @@ would go into it.
 
 ## DEF-DOCS-STALE-CLAIMS — published docs contradict the code, each other, and the cloud library
 
-**Severity:** S3 (docs; nothing on the wire changes) · **Status:** QUEUED · **Filed:** 2026-11-26 · **Area:** docs
+**Severity:** S3 (docs; nothing on the wire changes) · **Status:** MOSTLY DONE — fixed in #49 (2026-11-26): items 1, 2 and 3, item 4's 1701-caps and week/month/year points, and item 6's SSID; item 5's citation now reads "revision not recorded". Item 4's VPP note is in the #62 docs batch. Still open: item 4's generator-energy split; item 7 not re-checked · **Filed:** 2026-11-26 · **Area:** docs · **Issue:** #62 (extends this entry)
 
 A read-only audit on 2026-11-26 checked the docs and catalog at `origin/main` a99b9e1 against the code and against `franklinwh-cloud` at `origin/main` 26cccd2. The audit was run by a subagent; the items marked "checked" were also re-read by this session.
 
@@ -203,7 +203,7 @@ to the Bridge session on 2026-11-27 as its own items.
 
 ## DEF-WIRELOG-CAMELCASE-NETWORK — redacted wire logs leak 1117's MAC addresses and LAN IPs
 
-**Severity:** S1 (privacy disclosure; owner agreed 2026-11-26) · **Status:** FIXED (2026-11-27, pending release) · **Filed:** 2026-11-26 · **Area:** wire log
+**Severity:** S1 (privacy disclosure; owner agreed 2026-11-26) · **Status:** RELEASED in 0.6.2 (2026-11-27; PR #50, release #51) · **Filed:** 2026-11-26 · **Area:** wire log
 
 `wirelog._is_sensitive()` matches the short names `mac`, `ip`, `dns` and `gateway` as
 whole tokens, splitting field names only on `_`. The 1117 reply spells its fields in
@@ -245,7 +245,7 @@ changes the write payload.
 
 ## INFO-FW-B60-KEYMAP — key differences on V12R02B60D00, from a live read
 
-**Severity:** S3 (documentation) · **Status:** QUEUED · **Filed:** 2026-11-26 · **Area:** docs
+**Severity:** S3 (documentation) · **Status:** MOSTLY DONE — `docs/FIRMWARE_MAP.md` reconciled with this read in the #62 docs batch; the `catalog.py` 1301 and 1901 descriptions carry the V2L keys (checked 2026-12-03). Remaining: the 1701 description does not name `csipAuxFallbackExportLimit` (a code change, outside a docs batch) · **Filed:** 2026-11-26 · **Area:** docs · **Issue:** #62
 
 Live read-only session on the reference aGate, 2026-11-26 02:56 AEDT, firmware
 `IBG_VER V12R02B60D00_260924`, `protocolVer V1.12.02`. One connection: `1101` login,
@@ -283,7 +283,7 @@ risk:** none.
 
 ## DEF-VERSION-DRIFT — `__version__` says 0.4.0 while the distribution is 0.5.0
 
-**Severity:** S2 (wrong value reported, no workaround in-process) · **Status:** QUEUED · **Filed:** 2026-10-31 · **Area:** packaging
+**Severity:** S2 (wrong value reported, no workaround in-process) · **Status:** Duplicate of the DONE entry below (DEF-VERSION-DRIFT, done 2026-10-31) · **Filed:** 2026-10-31 · **Area:** packaging
 
 `franklinwh_direct_connect_api/__init__.py:58` hardcodes `__version__ = "0.4.0"`;
 `pyproject.toml:9` says `version = "0.5.0"`, which is what is on PyPI. Anything reading
@@ -304,7 +304,7 @@ deliberately: it is packaging, a different area, and the policy is not to chain 
 
 ## DEF-PYPROJECT-STALE-COMMENT — the packaging comment describes the pre-0.4.0 names
 
-**Severity:** S4 (comment only) · **Status:** QUEUED · **Filed:** 2026-10-31 · **Area:** packaging
+**Severity:** S4 (comment only) · **Status:** Duplicate of the DONE entry below (DEF-PYPROJECT-STALE-COMMENT, done 2026-10-31) · **Filed:** 2026-10-31 · **Area:** packaging
 
 `pyproject.toml:5-6` reads "the import package stays `franklinwh_local` and the CLI
 command stays `franklinwh-local`". Both were renamed in 0.4.0 (commit e2c47cc,
@@ -376,7 +376,7 @@ assert `manifest["IBG_SN"]`, not `FHP_SN`, but bridge-side consumers may read `F
 
 ## DEF-NO-1102-CAPTURE — no login-manifest capture exists; field shapes are unverified
 
-**Severity:** S4 (research gap) · **Status:** QUEUED · **Filed:** 2026-10-31 · **Area:** docs / protocol
+**Severity:** S4 (research gap) · **Status:** MOSTLY RESOLVED — a live 1102 was read on 2026-10-31 (V12R02B60D00_260924; recorded in the `catalog.py` 1101 entry): 13 fields are lists, 14 scalars, no `SUNSPEC_FW`. Still open: the multi-aPower shape (one entry per aPower), which needs a multi-aPower site. `docs/PROTOCOL.md` updated in the #62 docs batch · **Filed:** 2026-10-31 · **Area:** docs / protocol
 
 `docs/PROTOCOL.md:113` describes the 1102 reply as carrying "IBG_SN, FHP_SN, BMS_SN,
 PE_SN, all `*_VER`", and `client.FIRMWARE_FIELDS` (`client.py:127-131`) names 17 fields.
@@ -549,6 +549,32 @@ this repo gains a real `.agents/policies/` (copies, or pointers to one source), 
 is canonical where they have forked, whether the commit-ID and `Tests: N` formats are
 adopted, and whether `hardware_test_protocol.md` binds this repo
 ([[DEF-1821-POLICY-CONFLICT]]). **Nothing changed pending that.**
+
+---
+
+## DEF-CLI-DEBUG-MODE-NAMEERROR — `debug_mode` on the command line could never run
+
+**Severity:** S2 (a shipped command failed every time; workaround: the library methods) · **Status:** RELEASED in 0.5.2 (2026-11-01; PR #35) · **Filed:** not recorded (entry written 2026-12-03, from the code comment and CHANGELOG) · **Area:** CLI · **Issue:** none (fixed before the issue policy was adopted) · **Related:** #62
+
+Cited by the comment in `_cmd_debug_mode` (`cli.py`). The handler called
+`with _client(args) as c:`, a helper that exists nowhere in the module, so every
+`debug_mode` invocation, read and `--set` alike, raised `NameError` before opening a
+socket. It shipped that way in 0.5.1. `client.debug_mode()` / `set_debug_mode()` were
+unaffected. **Fixed** by constructing `DirectConnectClient` the way every other live
+command does (CHANGELOG [0.5.2]).
+
+---
+
+## DEF-CLI-MODE-PAGE-ALIAS — `mode_page` drove the off-grid command (`1723`), not `1727`
+
+**Severity:** S2 (a command reached the wrong cmdType) · **Status:** RELEASED in 0.5.1 (2026-10-31; PR #30) · **Filed:** not recorded (entry written 2026-12-03, from the code comment and CHANGELOG) · **Area:** CLI · **Issue:** none (fixed before the issue policy was adopted) · **Related:** #62
+
+Cited by the comment above the `mode` parser (`cli.py`). `mode_page` is an argparse alias
+of `mode`, and argparse sets `args.command` to the alias the user typed, so a
+`== "mode"` test was False and dispatch fell through to the off-grid branch: `mode_page`
+read off-grid state, and `--set` reached `set_offgrid`. **Fixed** by routing on an
+explicit `_kind` marker set on the parser, never on `args.command`; the off-grid branch
+refuses any command not asked for (CHANGELOG [0.5.1]).
 
 ---
 
@@ -1167,7 +1193,7 @@ settled reserved SoC:
 
 ## TEST-1823-APOWER-POWER — on-site test: is 1823 the aPower power switch?
 
-**Status:** planned — **ON-SITE ONLY, scheduled ~2026-09-26** (owner on site in two weeks)
+**Status:** NOT RUN — the ~2026-09-26 on-site date passed with no result recorded here. Since 2026-10-13, Rule 2 of `hardware_test_protocol.md` forbids writing `1823` (see DEF-1821-POLICY-CONFLICT: "`1823`/`1825` remain never-write"), so Step 2 needs the owner to lift it for this test, with him present. Unscheduled.
 **Filed:** 2026-09-12
 **Risk:** HIGH — a successful write may shut the battery down
 **Related:** [[INFO-POWER-PLANE-LOCAL]], [[DEF-LOCAL-TOU-DISPATCH]]
@@ -2621,7 +2647,7 @@ Two dependencies worth noting before starting:
 
 ## DEF-RESERVED-SOC-PARTIAL-FRAME — `set_mode_soc` writes an incomplete block, aGate rejects it
 
-**Status:** RESOLVED — reserve-write is NOT a local capability (by design) (2026-07-15).
+**Status:** CLOSED; its conclusion is superseded — the owner reopened local reserve writes as research on 2026-11-27, so "permanently" below no longer holds (DEF-RESERVED-SOC-RESEARCH is the current status). Original status, kept as history: RESOLVED — reserve-write is NOT a local capability (by design) (2026-07-15).
 Root cause confirmed by device-owner observation: the **official FranklinWH app in Direct
 WiFi HotSpot mode offers mode switching but NO reserved-SoC setting**. So the aGate has a
 local handler for mode-switch (`1727 opt:3` works) but **no local reserve-write command** —
