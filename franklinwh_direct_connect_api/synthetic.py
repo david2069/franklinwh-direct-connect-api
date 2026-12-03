@@ -23,6 +23,7 @@ from __future__ import annotations
 import datetime
 import math
 import random
+import re
 from typing import Any
 
 from . import catalog
@@ -62,6 +63,13 @@ class SyntheticSite:
         Optional explicit IBG_SN override. When ``None`` a unique 20-char serial that
         embeds the seed is generated, so multiple seeds always look like distinct
         devices to a multi-gateway consumer.
+    marker:
+        Inserted after the ``MOCK``/``MFHP`` prefix of the generated serials, keeping
+        them 20 characters. ``""`` (the default) is the scheme the FranklinWH Gateway
+        Emulator shares; this library's own lite :class:`~.emulator.Emulator` passes
+        ``"L"``, so its serials (``MOCKL…``, ``MFHPL…``) can never equal the official
+        emulator's (whose fifth character is always a digit). An explicit ``serial``
+        still overrides the IBG_SN.
     tz_offset_hours:
         The site's UTC offset in hours — fractional for the half-hour zones (9.5 for
         Australia/Adelaide). ``None`` keeps the per-seed random offset, which gives
@@ -71,7 +79,7 @@ class SyntheticSite:
     """
 
     def __init__(self, seed: int, serial: str | None = None,
-                 tz_offset_hours: int | None = None):
+                 tz_offset_hours: int | None = None, *, marker: str = ""):
         self.seed = int(seed)
         rng = random.Random(self.seed)
 
@@ -85,12 +93,18 @@ class SyntheticSite:
         seeded_tz = rng.randint(-11, 12)
         self.tz_offset_hours = seeded_tz if tz_offset_hours is None else float(tz_offset_hours)
 
-        # Unique, collision-free serials. "MOCK" + 4-digit seed + 12 hex = 20 chars,
+        # Unique, collision-free serials. "MOCK" + marker + 4-digit seed + hex = 20 chars,
         # matching the real 20-char IBG_SN shape (and the header's [0-9A-Za-z] charset).
+        # The RNG draws are unchanged by the marker, so the site parameters above and
+        # the default ("") serials stay exactly what the Gateway Emulator mirrors.
+        if marker and not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,3}", marker):
+            raise ValueError("marker must be 0-4 ASCII letters/digits, not starting with a digit")
+        self.marker = marker
+        keep = 12 - len(marker)
         gen = "".join(rng.choice(_HEX) for _ in range(12))
-        self.serial = serial or f"MOCK{self.seed % 10000:04d}{gen}"
+        self.serial = serial or f"MOCK{marker}{self.seed % 10000:04d}{gen[:keep]}"
         fhp = "".join(rng.choice(_HEX) for _ in range(12))
-        self.fhp_serial = f"MFHP{self.seed % 10000:04d}{fhp}"
+        self.fhp_serial = f"MFHP{marker}{self.seed % 10000:04d}{fhp[:keep]}"
 
         # ── mutable state so WRITES round-trip (reads reflect them) ──
         # Mode set via 1727 opt:3 pins the operating mode until changed; smart-circuit

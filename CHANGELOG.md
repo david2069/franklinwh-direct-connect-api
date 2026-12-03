@@ -6,6 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **The built-in `Emulator` now reports `MOCKL…` and `MFHPL…` serials** (previously
+  `MOCK…` and `MFHP…`). It is a lite mock, and its identities must not be the same as the
+  FranklinWH Gateway Emulator's, which keeps the unmarked scheme. The serials still start
+  with `MOCK`, still have 20 characters and still depend only on the seed. A test or
+  fixture that pinned an exact serial from this emulator needs the new value. Passing an
+  explicit `serial` is unaffected. (#66)
+
+### Added
+
+- `SyntheticSite(..., marker=...)`: up to four letters or digits inserted after the
+  `MOCK`/`MFHP` prefix of the generated serials. The default (`""`) keeps the existing
+  output exactly. (#66)
+
 ## [0.7.0] — 2026-12-03
 
 ### Upgrade notes
