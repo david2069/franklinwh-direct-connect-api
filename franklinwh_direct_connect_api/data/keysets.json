@@ -1,0 +1,1385 @@
+{
+ "schema": 1,
+ "about": "Reply key sets per firmware and cmdType, from recordings of the reference aGate. Key names and protocol codes only: no values, no serials. A cmdType absent from 'cmds' is listed in 'uncaptured' and has no recorded key set. One site; a key set is what that site returned, not a specification.",
+ "key_kinds": [
+  "number",
+  "string",
+  "bool",
+  "list",
+  "object",
+  "null",
+  "mixed"
+ ],
+ "firmware": {
+  "V12R02B30D06_260304": {
+   "recordings": [
+    {
+     "id": "b30d06-app-capture-2026-06-19",
+     "kind": "packet capture, official app driving the reference aGate",
+     "date": "2026-06-19"
+    }
+   ],
+   "cmds": {
+    "1101": {
+     "read": {
+      "request_keys": {
+       "minProtocolVer": "string",
+       "opt": "number"
+      },
+      "keys": {
+       "APP_VER": "string",
+       "AWS_VER": "string",
+       "BL_VER": "list",
+       "BMS_SN": "list",
+       "BMS_VER": "list",
+       "DCDC_VER": "list",
+       "FHP_NUM": "number",
+       "FHP_SN": "list",
+       "FPGA_VER": "list",
+       "IBG_SN": "string",
+       "IBG_VER": "string",
+       "INV_VER": "list",
+       "METER_VER": "string",
+       "PE_SN": "list",
+       "SL_VER": "string",
+       "SyHdVersion": "number",
+       "TH_VER": "list",
+       "deviceType": "number",
+       "opt": "number",
+       "protocolVer": "string",
+       "reason": "number",
+       "result": "number",
+       "threePhasePvPower": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 3,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1109": {
+     "read": {
+      "request_keys": {
+       "wifi_ScanTime": "number"
+      },
+      "keys": {
+       "reason": "number",
+       "result": "number",
+       "wifi_Info": "list"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 1,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1111": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "ap_Pw": "string",
+       "ap_SSID": "string",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifi_Pw": "string",
+       "wifi_SSID": "string",
+       "wifi_Safety": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 6,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1113": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "4GConnectBSStatus": "number",
+       "4GSignalStrength": "number",
+       "EthConnectRouterStatus": "number",
+       "WifiSignalStrength": "number",
+       "awsStatus": "number",
+       "currentNetType": "number",
+       "netStatus": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "routerStatus": "number",
+       "wifiConnectRouterStatus": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 1,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1117": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "awsStatus": "number",
+       "currentNetType": "number",
+       "eth0DHCP": "number",
+       "eth0DNS": "string",
+       "eth0GateWay": "string",
+       "eth0MAC": "string",
+       "eth0StaticIP": "string",
+       "eth1DHCP": "number",
+       "eth1DNS": "string",
+       "eth1GateWay": "string",
+       "eth1MAC": "string",
+       "eth1StaticIP": "string",
+       "operatorDNS": "string",
+       "operatorMAC": "string",
+       "operatorRSSI": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifiDHCP": "number",
+       "wifiDNS": "string",
+       "wifiGateWay": "string",
+       "wifiMAC": "string",
+       "wifiStaticIP": "string"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 6,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1119": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "4GNetSwitch": "number",
+       "ethernet0NetSwitch": "number",
+       "ethernet1NetSwitch": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifiNetSwitch": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 1,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1301": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "cd_alm": "number",
+       "diStatus": "list",
+       "doStatus": "list",
+       "elecnet_state": "number",
+       "electricity_type": "number",
+       "ent": "number",
+       "fhpPower": "list",
+       "fhpSn": "list",
+       "fhpSoc": "list",
+       "flat": "list",
+       "genStat": "number",
+       "infi_status": "list",
+       "kwh_fhp_chg": "number",
+       "kwh_fhp_di": "number",
+       "kwh_gen": "number",
+       "kwh_load": "number",
+       "kwh_sun": "number",
+       "kwh_uti_in": "number",
+       "kwh_uti_out": "number",
+       "main_sw": "list",
+       "mode": "number",
+       "name": "string",
+       "offgridreason": "number",
+       "opt": "number",
+       "p_fhp": "number",
+       "p_gen": "number",
+       "p_load": "number",
+       "p_sun": "number",
+       "p_uti": "number",
+       "peak": "list",
+       "pro_load": "list",
+       "reason": "number",
+       "result": "number",
+       "run_status": "number",
+       "sharp": "list",
+       "slaver_stat": "number",
+       "soc": "number",
+       "t_amb": "number",
+       "valley": "list"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 49,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1409": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "CarSwConsSupEnable": "number",
+       "CarSwConsSupEnerge": "number",
+       "CarSwConsSupStartTime": "string",
+       "Sw1AtuoEn": "number",
+       "Sw1Freq": "number",
+       "Sw1Mode": "number",
+       "Sw1MsgType": "number",
+       "Sw1Name": "string",
+       "Sw1ProLoad": "number",
+       "Sw1SocLowSet": "number",
+       "Sw1Time": "list",
+       "Sw1TimeEn": "list",
+       "Sw1TimeSet": "list",
+       "Sw2AtuoEn": "number",
+       "Sw2Freq": "number",
+       "Sw2Mode": "number",
+       "Sw2MsgType": "number",
+       "Sw2Name": "string",
+       "Sw2ProLoad": "number",
+       "Sw2SocLowSet": "number",
+       "Sw2Time": "list",
+       "Sw2TimeEn": "list",
+       "Sw2TimeSet": "list",
+       "Sw3AtuoEn": "number",
+       "Sw3Freq": "number",
+       "Sw3Mode": "number",
+       "Sw3MsgType": "number",
+       "Sw3Name": "string",
+       "Sw3ProLoad": "number",
+       "Sw3SocLowSet": "number",
+       "Sw3Time": "list",
+       "Sw3TimeEn": "list",
+       "Sw3TimeSet": "list",
+       "SwMerge": "number",
+       "genStat": "number",
+       "gridVoltCheck": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 13,
+      "recording": "b30d06-app-capture-2026-06-19"
+     },
+     "write": {
+      "request_keys": {
+       "CarSwConsSupEnable": "number",
+       "CarSwConsSupEnerge": "number",
+       "CarSwConsSupStartTime": "string",
+       "Sw1AtuoEn": "number",
+       "Sw1Freq": "number",
+       "Sw1Mode": "number",
+       "Sw1MsgType": "number",
+       "Sw1Name": "string",
+       "Sw1ProLoad": "number",
+       "Sw1SocLowSet": "number",
+       "Sw1Time": "list",
+       "Sw1TimeEn": "list",
+       "Sw1TimeSet": "list",
+       "Sw2AtuoEn": "number",
+       "Sw2Freq": "number",
+       "Sw2Mode": "number",
+       "Sw2MsgType": "number",
+       "Sw2Name": "string",
+       "Sw2ProLoad": "number",
+       "Sw2SocLowSet": "number",
+       "Sw2Time": "list",
+       "Sw2TimeEn": "list",
+       "Sw2TimeSet": "list",
+       "Sw3AtuoEn": "number",
+       "Sw3Freq": "number",
+       "Sw3Mode": "number",
+       "Sw3MsgType": "number",
+       "Sw3Name": "string",
+       "Sw3ProLoad": "number",
+       "Sw3SocLowSet": "number",
+       "Sw3Time": "list",
+       "Sw3TimeEn": "list",
+       "Sw3TimeSet": "list",
+       "SwMerge": "number",
+       "backupMaxSoc": "null",
+       "custom": "null",
+       "genStartSoc": "null",
+       "genStat": "number",
+       "genStopSoc": "null",
+       "gridVoltCheck": "number",
+       "opt": "number",
+       "order": "null",
+       "runingMode": "null",
+       "selfMinSoc": "null",
+       "stopMode": "null",
+       "stromEn": "null",
+       "touMinSoc": "null"
+      },
+      "keys": {
+       "CarSwConsSupEnable": "number",
+       "CarSwConsSupEnerge": "number",
+       "CarSwConsSupStartTime": "string",
+       "Sw1AtuoEn": "number",
+       "Sw1Freq": "number",
+       "Sw1Mode": "number",
+       "Sw1MsgType": "number",
+       "Sw1Name": "string",
+       "Sw1ProLoad": "number",
+       "Sw1SocLowSet": "number",
+       "Sw1Time": "list",
+       "Sw1TimeEn": "list",
+       "Sw1TimeSet": "list",
+       "Sw2AtuoEn": "number",
+       "Sw2Freq": "number",
+       "Sw2Mode": "number",
+       "Sw2MsgType": "number",
+       "Sw2Name": "string",
+       "Sw2ProLoad": "number",
+       "Sw2SocLowSet": "number",
+       "Sw2Time": "list",
+       "Sw2TimeEn": "list",
+       "Sw2TimeSet": "list",
+       "Sw3AtuoEn": "number",
+       "Sw3Freq": "number",
+       "Sw3Mode": "number",
+       "Sw3MsgType": "number",
+       "Sw3Name": "string",
+       "Sw3ProLoad": "number",
+       "Sw3SocLowSet": "number",
+       "Sw3Time": "list",
+       "Sw3TimeEn": "list",
+       "Sw3TimeSet": "list",
+       "SwMerge": "number",
+       "genStat": "number",
+       "gridVoltCheck": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        1
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 5,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1411": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "CarSWCurr": "number",
+       "CarSWExpEnergy": "number",
+       "CarSWImpEnergy": "number",
+       "CarSWPower": "number",
+       "CarSwConsSupExpEnerge": "number",
+       "SW1Curr": "number",
+       "SW1ExpEnergy": "number",
+       "SW1ExpPower": "number",
+       "SW2Curr": "number",
+       "SW2ExpEnergy": "number",
+       "SW2ExpPower": "number",
+       "Sw1Volt": "number",
+       "Sw2Volt": "number",
+       "curr": "number",
+       "freq": "number",
+       "genpowerGen": "number",
+       "opt": "number",
+       "power": "number",
+       "reason": "number",
+       "result": "number",
+       "volt": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 45,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1701": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "airSwitchCur": "number",
+       "electricSupply": "number",
+       "electricSys": "number",
+       "fhpRatePower": "number",
+       "genRatePower": "number",
+       "gridExportEnable": "number",
+       "gridHardLimit": "number",
+       "gridPhaseConSet": "number",
+       "gridPhaseSeqSet": "number",
+       "gridSoftLimit": "number",
+       "isPcsDischgEn": "number",
+       "isThreePhaseInstall": "number",
+       "kwRatePower": "number",
+       "opt": "number",
+       "ratedGridHz": "number",
+       "ratedGridVolt": "number",
+       "reason": "number",
+       "result": "number",
+       "solarInstallState": "number",
+       "solarInvManu": "number",
+       "solarInvRatePower": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 4,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1723": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "offgridSet": "number",
+       "offgridSoc": "number",
+       "offgridState": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 14,
+      "recording": "b30d06-app-capture-2026-06-19"
+     },
+     "write": {
+      "request_keys": {
+       "offgridSet": "number",
+       "offgridSoc": "number",
+       "opt": "number"
+      },
+      "keys": {
+       "offgridSet": "number",
+       "offgridSoc": "number",
+       "offgridState": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        1
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 2,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1725": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "current_id": "number",
+       "list": "list",
+       "opt": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        1
+       ],
+       "result": [
+        0
+       ]
+      },
+      "samples": 4,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1727": {
+     "write": {
+      "request_keys": {
+       "current_id": "number",
+       "opt": "number"
+      },
+      "keys": {
+       "opt": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        3
+       ],
+       "result": [
+        0
+       ]
+      },
+      "samples": 4,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1829": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "num": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 4,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1901": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "charge1En": "number",
+       "charge1EndTime": "string",
+       "charge1StartTime": "string",
+       "charge2En": "number",
+       "charge2EndTime": "string",
+       "charge2StartTime": "string",
+       "charge3En": "number",
+       "charge3EndTime": "string",
+       "charge3StartTime": "string",
+       "curr": "number",
+       "freq": "number",
+       "genCloseElec": "number",
+       "genEn": "number",
+       "genModel": "string",
+       "genOptiPPoint": "number",
+       "genRatedPower": "number",
+       "genStartElec": "number",
+       "genStat": "number",
+       "genpowerGen": "number",
+       "gridVoltCheck": "number",
+       "manoDate": "number",
+       "manoFre": "number",
+       "manoManExit": "number",
+       "manoStartTime": "string",
+       "manoTime": "number",
+       "manuSw": "number",
+       "mode": "number",
+       "oilmanoEn": "number",
+       "opt": "number",
+       "power": "number",
+       "reason": "number",
+       "result": "number",
+       "startDelTime": "number",
+       "volt": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 2,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    },
+    "1903": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "PV1RatedPower": "number",
+       "PV2RatedPower": "number",
+       "grid_feed_max": "number",
+       "installPV1port": "number",
+       "installPV2port": "number",
+       "installProximalsolar": "number",
+       "loadRelay1Stat": "number",
+       "loadRelay2Stat": "number",
+       "loadSolar1RatedPower": "number",
+       "loadSolar2RatedPower": "number",
+       "loadSolarAmount": "number",
+       "mainsSolarRatedPower": "number",
+       "opt": "number",
+       "protectTime": "number",
+       "reSolarSoc": "number",
+       "reason": "number",
+       "remoteSolarEn": "number",
+       "remoteSolarMode": "number",
+       "result": "number",
+       "solarPower": "number",
+       "solarPowerGen": "number",
+       "solarRatedPower": "number",
+       "solarRelayStat": "number",
+       "threePhPvEnb": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 3,
+      "recording": "b30d06-app-capture-2026-06-19"
+     }
+    }
+   },
+   "uncaptured": {
+    "1103": "no recording",
+    "1105": "no recording",
+    "1115": "no recording",
+    "1121": "no recording",
+    "1123": "no recording",
+    "1201": "no recording",
+    "1203": "no recording",
+    "1205": "no recording",
+    "1207": "no recording",
+    "1209": "no recording",
+    "1211": "no recording",
+    "1213": "no recording",
+    "1215": "no recording",
+    "1217": "no recording",
+    "1219": "no recording",
+    "1221": "no recording",
+    "1223": "no recording",
+    "1225": "no recording",
+    "1227": "no recording",
+    "1229": "no recording",
+    "1251": "no recording",
+    "1253": "no recording",
+    "1255": "no recording",
+    "1257": "no recording",
+    "1259": "no recording",
+    "1261": "no recording",
+    "1263": "no recording",
+    "1265": "no recording",
+    "1267": "no recording",
+    "1269": "no recording",
+    "1271": "no recording",
+    "1273": "no recording",
+    "1275": "no recording",
+    "1277": "no recording",
+    "1303": "no recording",
+    "1401": "no recording",
+    "1403": "no recording",
+    "1405": "no recording",
+    "1407": "no recording",
+    "1501": "no recording",
+    "1503": "no recording",
+    "1703": "no recording",
+    "1705": "no recording",
+    "1707": "no recording",
+    "1709": "no recording",
+    "1721": "no recording",
+    "1801": "no recording",
+    "1821": "no recording",
+    "1823": "no recording",
+    "1825": "no recording",
+    "1827": "no recording",
+    "1831": "no recording",
+    "1833": "no recording",
+    "1835": "no recording"
+   }
+  },
+  "V12R02B60D00_260924": {
+   "recordings": [
+    {
+     "id": "b60d00-live-keymap-2026-11-26",
+     "kind": "read-only live read of the reference aGate, compared key by key with the B30D06 capture",
+     "date": "2026-11-26"
+    },
+    {
+     "id": "b60d00-live-login-2026-10-31",
+     "kind": "read-only live login (1101) of the reference aGate, every key recorded",
+     "date": "2026-10-31"
+    }
+   ],
+   "cmds": {
+    "1101": {
+     "read": {
+      "request_keys": {
+       "minProtocolVer": "string",
+       "opt": "number"
+      },
+      "keys": {
+       "APP_VER": "string",
+       "AWS_VER": "string",
+       "BL_VER": "list",
+       "BMS_BL_HW_VER": "list",
+       "BMS_MAIN_HW_VER": "list",
+       "BMS_SN": "list",
+       "BMS_TH_HW_VER": "list",
+       "BMS_VER": "list",
+       "DCDC_VER": "list",
+       "FHP_NUM": "number",
+       "FHP_SN": "list",
+       "FPGA_VER": "list",
+       "IBG_SN": "string",
+       "IBG_VER": "string",
+       "INV_VER": "list",
+       "METER_VER": "string",
+       "PE_HW_VER": "list",
+       "PE_SN": "list",
+       "SL_VER": "string",
+       "SyHdVersion": "number",
+       "TH_VER": "list",
+       "deviceType": "number",
+       "opt": "number",
+       "protocolVer": "string",
+       "reason": "number",
+       "result": "number",
+       "threePhasePvPower": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": {
+       "opt": [
+        0
+       ],
+       "result": [
+        0
+       ],
+       "reason": [
+        0
+       ]
+      },
+      "samples": 1,
+      "recording": "b60d00-live-login-2026-10-31"
+     }
+    },
+    "1111": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "ap_Pw": "string",
+       "ap_SSID": "string",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifi_Pw": "string",
+       "wifi_SSID": "string",
+       "wifi_Safety": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1117": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "awsStatus": "number",
+       "currentNetType": "number",
+       "eth0DHCP": "number",
+       "eth0DNS": "string",
+       "eth0GateWay": "string",
+       "eth0MAC": "string",
+       "eth0StaticIP": "string",
+       "eth1DHCP": "number",
+       "eth1DNS": "string",
+       "eth1GateWay": "string",
+       "eth1MAC": "string",
+       "eth1StaticIP": "string",
+       "operatorDNS": "string",
+       "operatorMAC": "string",
+       "operatorRSSI": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifiDHCP": "number",
+       "wifiDNS": "string",
+       "wifiGateWay": "string",
+       "wifiMAC": "string",
+       "wifiStaticIP": "string"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1119": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "4GNetSwitch": "number",
+       "ethernet0NetSwitch": "number",
+       "ethernet1NetSwitch": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number",
+       "wifiNetSwitch": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1301": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "cd_alm": "number",
+       "diStatus": "list",
+       "doStatus": "list",
+       "elecnet_state": "number",
+       "electricity_type": "number",
+       "ent": "number",
+       "fhpPower": "list",
+       "fhpSn": "list",
+       "fhpSoc": "list",
+       "flat": "list",
+       "genStat": "number",
+       "infi_status": "list",
+       "kwh_fhp_chg": "number",
+       "kwh_fhp_di": "number",
+       "kwh_gen": "number",
+       "kwh_load": "number",
+       "kwh_sun": "number",
+       "kwh_uti_in": "number",
+       "kwh_uti_out": "number",
+       "main_sw": "list",
+       "mode": "number",
+       "name": "string",
+       "offgridreason": "number",
+       "opt": "number",
+       "p_fhp": "number",
+       "p_gen": "number",
+       "p_load": "number",
+       "p_sun": "number",
+       "p_uti": "number",
+       "peak": "list",
+       "pro_load": "list",
+       "reason": "number",
+       "result": "number",
+       "run_status": "number",
+       "sharp": "list",
+       "slaver_stat": "number",
+       "soc": "number",
+       "t_amb": "number",
+       "v2lModeEnable": "number",
+       "v2lRunState": "number",
+       "valley": "list"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1409": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "CarSwConsSupEnable": "number",
+       "CarSwConsSupEnerge": "number",
+       "CarSwConsSupStartTime": "string",
+       "Sw1AtuoEn": "number",
+       "Sw1Freq": "number",
+       "Sw1Mode": "number",
+       "Sw1MsgType": "number",
+       "Sw1Name": "string",
+       "Sw1ProLoad": "number",
+       "Sw1SocLowSet": "number",
+       "Sw1Time": "list",
+       "Sw1TimeEn": "list",
+       "Sw1TimeSet": "list",
+       "Sw2AtuoEn": "number",
+       "Sw2Freq": "number",
+       "Sw2Mode": "number",
+       "Sw2MsgType": "number",
+       "Sw2Name": "string",
+       "Sw2ProLoad": "number",
+       "Sw2SocLowSet": "number",
+       "Sw2Time": "list",
+       "Sw2TimeEn": "list",
+       "Sw2TimeSet": "list",
+       "Sw3AtuoEn": "number",
+       "Sw3Freq": "number",
+       "Sw3Mode": "number",
+       "Sw3MsgType": "number",
+       "Sw3Name": "string",
+       "Sw3ProLoad": "number",
+       "Sw3SocLowSet": "number",
+       "Sw3Time": "list",
+       "Sw3TimeEn": "list",
+       "Sw3TimeSet": "list",
+       "SwMerge": "number",
+       "genStat": "number",
+       "gridVoltCheck": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1411": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "CarSWCurr": "number",
+       "CarSWExpEnergy": "number",
+       "CarSWImpEnergy": "number",
+       "CarSWPower": "number",
+       "CarSwConsSupExpEnerge": "number",
+       "SW1Curr": "number",
+       "SW1ExpEnergy": "number",
+       "SW1ExpPower": "number",
+       "SW2Curr": "number",
+       "SW2ExpEnergy": "number",
+       "SW2ExpPower": "number",
+       "Sw1Volt": "number",
+       "Sw2Volt": "number",
+       "curr": "number",
+       "freq": "number",
+       "genpowerGen": "number",
+       "opt": "number",
+       "power": "number",
+       "reason": "number",
+       "result": "number",
+       "volt": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1701": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "airSwitchCur": "number",
+       "csipAuxFallbackExportLimit": "number",
+       "electricSupply": "number",
+       "electricSys": "number",
+       "fhpRatePower": "number",
+       "genRatePower": "number",
+       "gridExportEnable": "number",
+       "gridHardLimit": "number",
+       "gridImportLimit": "number",
+       "gridPhaseConSet": "number",
+       "gridPhaseSeqSet": "number",
+       "gridSoftLimit": "number",
+       "isPcsDischgEn": "number",
+       "isThreePhaseInstall": "number",
+       "kwRatePower": "number",
+       "opt": "number",
+       "ratedGridHz": "number",
+       "ratedGridVolt": "number",
+       "reason": "number",
+       "result": "number",
+       "solarInstallState": "number",
+       "solarInvManu": "number",
+       "solarInvRatePower": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1723": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "offgridSet": "number",
+       "offgridSoc": "number",
+       "offgridState": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1725": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "current_id": "number",
+       "list": "list",
+       "opt": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1829": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "num": "number",
+       "opt": "number",
+       "reason": "number",
+       "result": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1901": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "charge1En": "number",
+       "charge1EndTime": "string",
+       "charge1StartTime": "string",
+       "charge2En": "number",
+       "charge2EndTime": "string",
+       "charge2StartTime": "string",
+       "charge3En": "number",
+       "charge3EndTime": "string",
+       "charge3StartTime": "string",
+       "curr": "number",
+       "freq": "number",
+       "genCloseElec": "number",
+       "genEn": "number",
+       "genModel": "string",
+       "genOptiPPoint": "number",
+       "genRatedPower": "number",
+       "genStartElec": "number",
+       "genStat": "number",
+       "genpowerGen": "number",
+       "gridVoltCheck": "number",
+       "manoDate": "number",
+       "manoFre": "number",
+       "manoManExit": "number",
+       "manoStartTime": "string",
+       "manoTime": "number",
+       "manuSw": "number",
+       "mode": "number",
+       "oilmanoEn": "number",
+       "opt": "number",
+       "power": "number",
+       "reason": "number",
+       "result": "number",
+       "startDelTime": "number",
+       "v2LCarRatedPower": "number",
+       "v2LModeCtrl": "number",
+       "v2LModeEnable": "number",
+       "v2LRunState": "number",
+       "v2LStartTimeout": "number",
+       "v2lAccessMethod": "number",
+       "v2lChargeEna": "number",
+       "v2lOutVoltLevel": "number",
+       "volt": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    },
+    "1903": {
+     "read": {
+      "request_keys": {
+       "opt": "number"
+      },
+      "keys": {
+       "PV1RatedPower": "number",
+       "PV2RatedPower": "number",
+       "grid_feed_max": "number",
+       "installPV1port": "number",
+       "installPV2port": "number",
+       "installProximalsolar": "number",
+       "loadRelay1Stat": "number",
+       "loadRelay2Stat": "number",
+       "loadSolar1RatedPower": "number",
+       "loadSolar2RatedPower": "number",
+       "loadSolarAmount": "number",
+       "mainsSolarRatedPower": "number",
+       "opt": "number",
+       "protectTime": "number",
+       "reSolarSoc": "number",
+       "reason": "number",
+       "remoteSolarEn": "number",
+       "remoteSolarMode": "number",
+       "result": "number",
+       "solarPower": "number",
+       "solarPowerGen": "number",
+       "solarRatedPower": "number",
+       "solarRelayStat": "number",
+       "threePhPvEnb": "number"
+      },
+      "keys_not_always_present": [],
+      "codes": null,
+      "samples": 1,
+      "recording": "b60d00-live-keymap-2026-11-26",
+      "derived_from": "V12R02B30D06_260304"
+     }
+    }
+   },
+   "uncaptured": {
+    "1103": "no recording",
+    "1105": "no recording",
+    "1109": "no recording",
+    "1113": "timed out once on 2026-11-26; not retried",
+    "1115": "no recording",
+    "1121": "no recording",
+    "1123": "no recording",
+    "1201": "no recording",
+    "1203": "no recording",
+    "1205": "no recording",
+    "1207": "no recording",
+    "1209": "no recording",
+    "1211": "no recording",
+    "1213": "no recording",
+    "1215": "no recording",
+    "1217": "no recording",
+    "1219": "no recording",
+    "1221": "no recording",
+    "1223": "no recording",
+    "1225": "no recording",
+    "1227": "no recording",
+    "1229": "no recording",
+    "1251": "no recording",
+    "1253": "no recording",
+    "1255": "no recording",
+    "1257": "no recording",
+    "1259": "no recording",
+    "1261": "no recording",
+    "1263": "no recording",
+    "1265": "no recording",
+    "1267": "no recording",
+    "1269": "no recording",
+    "1271": "no recording",
+    "1273": "no recording",
+    "1275": "no recording",
+    "1277": "no recording",
+    "1303": "no recording",
+    "1401": "no recording",
+    "1403": "no recording",
+    "1405": "no recording",
+    "1407": "no recording",
+    "1501": "no recording",
+    "1503": "no recording",
+    "1703": "no recording",
+    "1705": "no recording",
+    "1707": "no recording",
+    "1709": "no recording",
+    "1721": "no recording",
+    "1727": "no recording",
+    "1801": "no recording",
+    "1821": "no recording",
+    "1823": "no recording",
+    "1825": "no recording",
+    "1827": "no recording",
+    "1831": "no recording",
+    "1833": "no recording",
+    "1835": "no recording"
+   },
+   "note": "Derived: the B30D06 key set plus the additions recorded by the 2026-11-26 live comparison; 1101 recorded directly on 2026-10-31. Write exchanges are not recorded on this firmware."
+  }
+ }
+}

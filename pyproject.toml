@@ -62,7 +62,7 @@ franklinwh-direct-connect = "franklinwh_direct_connect_api.cli:main"
 include = ["franklinwh_direct_connect_api*"]
 
 [tool.setuptools.package-data]
-franklinwh_direct_connect_api = ["py.typed"]
+franklinwh_direct_connect_api = ["py.typed", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
