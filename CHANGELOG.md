@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-03
+
 ### Upgrade notes
 
 - **The built-in `Emulator` now reports `MOCKL…` and `MFHPL…` serials** (previously
