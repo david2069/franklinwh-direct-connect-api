@@ -1794,6 +1794,9 @@ def build_parser() -> argparse.ArgumentParser:
     ac.add_argument("--json", action="store_true", help="emit the state as JSON")
     ac.set_defaults(func=_cmd_accessories)
 
+    from . import cli_network
+    cli_network.register(sub)
+
     rb = sub.add_parser("reboot",
                         help="live: reboot the aGate (asks to confirm; --force to skip)")
     rb.add_argument("--force", action="store_true",
