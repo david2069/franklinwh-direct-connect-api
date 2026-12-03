@@ -1,7 +1,7 @@
 # FranklinWH aGate Local Broker Protocol
 
 Reverse-engineered from packet captures of an aGate X (gateway serial
-`10060006A02F2417xxxx`). This documents the **Direct-Connection** channel on
+`<SERIAL>`). This documents the **Direct-Connection** channel on
 **TCP/9000**, which is distinct from the cloud `sendMqtt` REST relay.
 
 **Connection model.** The aGate broadcasts its own WiFi hotspot (SSID
