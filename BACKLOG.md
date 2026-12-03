@@ -1201,7 +1201,7 @@ payload with **zero** guessing, and Step 2 becomes unnecessary.
 
 **Pre-flight — abort if any fails**
 - [ ] Physically at the aPower, switch located and reachable
-- [ ] Grid present and stable; **not** off-grid / islanded (`offgrid` reads `offgridState=0`)
+- [ ] Grid present and stable; **not** off-grid / islanded (`offgrid` reads `offgridSet=0`; `offgridState` reads 2 on-grid on B30D06 but 0 on B65D00 — see #65)
 - [ ] No critical loads running; household informed the battery may stop
 - [ ] SoC comfortable; not mid-VPP-dispatch (`power_flow` `run_status` != 9)
 - [ ] Baseline captured: `1823`, `1821`, `power_flow`, `device_check`, `battery_modules`,

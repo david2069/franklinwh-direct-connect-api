@@ -110,7 +110,8 @@ class SyntheticSite:
         # Mode set via 1727 opt:3 pins the operating mode until changed; smart-circuit
         # writes (1409 opt:1) persist per-circuit on/off so a toggle actually sticks.
         self._mode_override_name: str | None = None
-        # Off-grid state, modelled from the capture (see catalog.OFFGRID_STATE):
+        # Off-grid state, modelled from the B30D06 capture (see catalog.OFFGRID_STATE;
+        # this mock reports B30D06, and B65D00 reads 0 when on-grid instead of 2):
         # offgridSet is what the gateway was ASKED to do, offgridState what it is
         # doing. A write reports state 0 (transitioning); later reads settle to 1
         # (off-grid) or 2 (grid-connected). Without this the mock answered a 1723
