@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-03
+
 ### Upgrade notes
 
 - **A write that gets no reply is no longer sent again** (#17). Before, any request that
