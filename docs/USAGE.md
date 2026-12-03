@@ -33,7 +33,7 @@ python3 -m venv .venv          # create a virtualenv
 source .venv/bin/activate      # activate it  (Windows: .venv\Scripts\activate)
 pip install franklinwh-direct-connect-api
 
-franklinwh-direct-connect --version     # verify: prints "franklinwh-direct-connect 0.4.0"
+franklinwh-direct-connect --version     # verify: prints "franklinwh-direct-connect <version>", e.g. 0.7.0
 ```
 
 From a checkout, if you want to hack on it or run the tests:
@@ -85,7 +85,8 @@ franklinwh-direct-connect emulate                            # a fake aGate on 1
 ```
 
 (`tests/fixtures/smoke.pcap` ships in the git checkout, not the wheel.) With the emulator
-running, every live command below works against `--host 127.0.0.1` — see
+running, every live command below works against `--host 127.0.0.1 --port 19000` (the
+CLI's `--port` defaults to 9000, the real aGate's port, so the emulator's must be named) — see
 [Test without hardware](#test-without-hardware-emulator).
 
 ---
@@ -126,13 +127,16 @@ almost all read-only; only a handful write.
 | Group | Commands | Notes |
 |-------|----------|-------|
 | **Offline tooling** | `decode`, `analyze`, `proxy`, `catalog`, `scan`, `emulate` | No `--host` needed |
-| **Live — composed views** | `health`, `firmware`, `battery` (alias `bms`), `tou`, `energy_rollup`, `grid_profile`, `mode` / `offgrid` / `der_comms` with no `--set*` | Several cmdTypes per command, formatted for reading |
+| **Live — composed views** | `health`, `firmware`, `accessories`, `battery` (alias `bms`), `tou`, `energy_rollup`, `grid_profile`, `probe`, `mode` (alias `mode_page`) / `offgrid` / `der_comms` / `debug_mode` with no `--set*` | Several cmdTypes per command, formatted for reading |
 | **Live — one per cmdType** | every name in `franklinwh-direct-connect catalog` — `power_flow`, `energy_history`, `smart_circuits`, `battery_cells`, `network_interfaces`, `generator`, the 25 `grid_*` blocks, … | Read-only; all accept `--watch`/`--count` |
-| **Live — writes** | `mode --set`, `offgrid --set`, `der_comms --set-modbus/--set-2030-5`, `reboot` | See the verification note below |
+| **Live — writes** | `mode --set`, `offgrid --set`, `der_comms --set-modbus/--set-2030-5`, `debug_mode --set`, `reboot` | See the verification note below |
 | **Live — raw** | `call <cmdType>` | Read by default; `--data '{"opt":1,…}'` writes any cmdType (no verification) |
 
-On 0.4.0 that is **87 subcommands**: 16 purpose-built ones (plus the `bms` alias) and one
-per catalogued cmdType, generated from the catalog so the two cannot drift. Run
+On 0.7.0 that is **86 commands, 88 subcommand names** with the aliases `bms` and
+`mode_page`: 20 purpose-built
+ones (counting `call`) and 66 generated, one per remaining catalogued cmdType, so the
+catalog and the CLI cannot drift. (The catalog has 70 cmdTypes; `mode_page`, `offgrid`,
+`der_comms` and `debug_mode` are served by purpose-built commands.) Run
 `franklinwh-direct-connect --help` for the grouped list, or
 `franklinwh-direct-connect <command> --help` for one command.
 
@@ -145,6 +149,7 @@ per catalogued cmdType, generated from the catalog so the two cannot drift. Run
 > | `mode --set` | re-reads `1726` and prints `current_id` before→after |
 > | `der_comms --set-modbus on\|off` | polls TCP `:502` for up to 30 s for the expected state (apply is delayed by seconds and firmware-dependent; `--and-reboot` chains a reboot for firmware that needs one) |
 > | `der_comms --set-2030-5` | re-reads `1205` and reports `enable` / whether it has registered (`lfdi`) |
+> | `debug_mode --set on\|off` | re-reads `1821` and prints `verified`; asks to confirm before turning it on (`--force` skips that). **On stops normal battery operation** |
 > | `reboot --wait` | polls `:9000` down→up, and re-discovers the IP if it changed |
 > | `offgrid --set` | **nothing** — it prints the aGate's `result`/`reason` only. Re-run `offgrid` to confirm it took |
 > | `call … --data` | nothing at all |
@@ -186,7 +191,16 @@ franklinwh-direct-connect --host 10.100.1.1 power_flow
 franklinwh-direct-connect --host 10.100.1.1 smart_circuits
 franklinwh-direct-connect --host 10.100.1.1 network_interfaces
 franklinwh-direct-connect --host 10.100.1.1 call 1301 --data '{"opt":0}'   # any cmdType
+franklinwh-direct-connect --host 10.100.1.1 accessories                     # generator + V2L state
 ```
+
+`accessories` (0.7.0; `client.accessories()` in the library) reports the generator and
+V2L each as installed, not installed, or **not reported** — on firmware without the V2L
+keys, V2L reads "not reported", not "off". Generator `mode` (`auto`/`manual`) and
+`start_control` (`voltage_sense`/`ats`/`dry_contact`) are labelled from app-driven mapping
+on one site (V12R02B60D00); other values come back raw with no label. Measurement fields
+are returned raw and marked "meaning not established". Each result names the `IBG_VER`,
+`protocolVer` and `SyHdVersion` it came from.
 
 `franklinwh-direct-connect catalog` lists every named read (and
 `catalog --grep <text>` searches them); the [taxonomy](#command-taxonomy) above explains
@@ -195,7 +209,7 @@ dataArea `{"opt":0}`).
 
 ### Live writes
 
-**These command a real battery system.** `mode`, `offgrid` and `der_comms` **read** when
+**These command a real battery system.** `mode`, `offgrid`, `der_comms` and `debug_mode` **read** when
 given no `--set*` flag, so the safe move is always to run the command bare first and keep
 the output. What each writer verifies is in the table under
 [Command taxonomy](#command-taxonomy).
@@ -215,6 +229,10 @@ franklinwh-direct-connect --host 10.100.1.1 der_comms --set-modbus off       # p
 franklinwh-direct-connect --host 10.100.1.1 der_comms --set-modbus on        # polls :502 until it binds
 franklinwh-direct-connect --host 10.100.1.1 der_comms --set-modbus on --and-reboot  # ... and reboot if it doesn't
 franklinwh-direct-connect --host 10.100.1.1 der_comms --set-2030-5 off       # disable IEEE 2030.5
+
+# Debug Mode (1821) — ON STOPS NORMAL BATTERY OPERATION; read back after the write
+franklinwh-direct-connect --host 10.100.1.1 debug_mode                       # show it
+franklinwh-direct-connect --host 10.100.1.1 debug_mode --set off             # turn it off
 
 # Reboot (1721) — warns if 4G is enabled; --wait verifies it returns (and re-discovers a new IP)
 franklinwh-direct-connect --host 10.100.1.1 reboot --wait
@@ -311,7 +329,7 @@ how it was confirmed) — print it rather than trusting a summary.
 | `set_mode(mode)` | 1727 `opt:3` | caller re-reads `mode_list()`; the CLI does this for you | Applies locally (capture-confirmed 2026-06-19) |
 | `set_offgrid(on, soc)` | 1723 `opt:1` | **none** — returns the ack; re-read `offgrid()` yourself | Applies locally |
 | `set_smart_circuit(circuit, on)` | 1409 `opt:1` | full-block RMW, then re-reads `Sw{n}Mode`; `ok` only on a matching read-back | Hardware-verified 2026-09-14 (FW `V12R02B30D06`) |
-| `set_generator(**changes)`, `set_generator_window`, `set_generator_exercise`, `set_generator_soc` | 1901 `opt:1` | full-block RMW, then re-reads every requested field | Hardware-verified 2026-09-14 (FW `V12R02B30D06`) |
+| `set_generator(**changes)`, `set_generator_window`, `set_generator_exercise`, `set_generator_soc` | 1901 `opt:1` | full-block RMW, then re-reads every requested field | Hardware-verified 2026-09-14 (FW `V12R02B30D06`). Since 0.7.0, raises `AccessoryNotInstalled` before sending anything while `genEn` does not read 1; `set_generator(genEn=...)` is exempt |
 | `set_der_comms(sunspec_modbus=…, sep2=…)` | 1205 `opt:1` | **does not self-verify** — confirm at the service level (`:502`, or `status2030_5`/`lfdi`) | Delayed apply, firmware-dependent |
 | `set_circuit_schedule(circuit, slots, enabled)` | 1409 `opt:1` | re-reads, and sets `discarded` when the write was accepted but changed nothing | **Known no-op** on FW `V12R02B30D06` — the gateway ACKs and ignores it |
 | `set_debug_mode(on)` | 1821 `opt:1` | re-reads `enable`; `verified` only on a matching read-back | Write and read-back on one site (V12R02B60D00, 2026-10-23, the Bridge session's reading). **Stops normal battery operation while on** |
@@ -388,10 +406,16 @@ franklinwh-direct-connect emulate --port 19002 --seed 2 --tz-offset 10  # same s
 
 ```bash
 franklinwh-direct-connect emulate
-# in another shell:
-franklinwh-direct-connect --host 127.0.0.1 power_flow
-franklinwh-direct-connect scan 127.0.0.1      # finds and CONFIRMS it, like a real aGate
+# in another shell (the CLI's --port defaults to 9000; the emulator listens on 19000):
+franklinwh-direct-connect --host 127.0.0.1 --port 19000 power_flow
+franklinwh-direct-connect scan 127.0.0.1 --ports 19000   # finds and CONFIRMS it, like a real aGate
 ```
+
+**The emulator's serials start `MOCKL…` (aGate) and `MFHPL…` (aPower)** on `main` since
+#67 (after 0.7.0; 0.7.0 itself serves `MOCK…`/`MFHP…`). The `L` marks this lite mock, so
+its identities can never equal the FranklinWH Gateway Emulator's, which keeps the unmarked
+scheme. They are still 20 characters and still depend only on the seed; an explicit
+`--serial` is unaffected. `SyntheticSite(seed, marker="...")` sets the marker directly.
 
 In Python (handy for tests):
 
@@ -718,7 +742,7 @@ probing, and add confirmed finds to `catalog.py` so the next sweep skips them.
 | `scan gateway` finds nothing | Not joined to the `AP_<serial>` hotspot, or the gateway isn't the subnet `.1` — try `scan <subnet>/24`. |
 | Connection refused on 9000 | Wrong host, or the aGate is not on this network. It answers on 9000 both on its own hotspot and on the LAN address it gets from your router — but a 4G failover takes it off the LAN entirely (observed; see `DEF-WIFI-RECONNECT` in `BACKLOG.md`), and then only the hotspot path works. |
 | A live read returns empty arrays / `result=1 reason=-1` | That cmdType is addressed to a **device**, not the gateway: pass `--id N` (`battery_cells`, `power_electronics`, `device_firmware`, `device_states`). The keys look identical either way — only the values differ. |
-| `--help` lists commands as `==SUPPRESS==` | A cosmetic bug (seen on Python 3.9–3.14): those per-cmdType subcommands are meant to be hidden from the positional list. They work normally; the **grouped list in the same `--help` epilog** is the real index, as is `catalog`. |
+| `--help` lists commands as `==SUPPRESS==` | A cosmetic bug (`DEF-CLI-HELP-SUPPRESS` in `BACKLOG.md`; this package needs Python 3.10+): those per-cmdType subcommands are meant to be hidden from the positional list. They work normally; the **grouped list in the same `--help` epilog** is the real index, as is `catalog`. |
 | `TimeoutError` on a read | Increase `--timeout`; only one `sendMqtt` exchange happens at a time, so avoid concurrent clients. |
 | `call` returns `{"result": <non-zero>}` | The gateway rejected the request (bad `opt`/dataArea for that cmdType). |
 | Decoded `dataArea` looks wrong | File a capture — the seed auto-detects, but an unseen frame layout may need catalog work. |

@@ -3,9 +3,9 @@
 **Status: the recommendation in §3 (option B) shipped** — `DirectConnectTransport` holds
 an `RLock` across `request()` and `login()`, and `DirectConnectClient` has
 `connect()` / `close()` / `connected` / `ensure_session()` / `connects`
-(`CHANGELOG.md` → Unreleased, #6). The **§6 open questions are still unmeasured**: nobody
+(released in **0.5.0**, 2026-10-15 — `CHANGELOG.md` → [0.5.0], #6). The **§6 open questions are still unmeasured**: nobody
 has established whether the aGate closes an idle TCP/9000 session, or whether a held
-login expires server-side. Written 2026-10-13; status updated 2026-10-15.
+login expires server-side. Written 2026-10-13; status updated 2026-10-15, and the release noted 2026-12-03.
 
 See [Held sessions and threads](USAGE.md#held-sessions-and-threads) for how to use what
 shipped; this page is the reasoning behind it.

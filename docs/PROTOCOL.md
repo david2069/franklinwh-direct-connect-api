@@ -110,7 +110,7 @@ history — all of which are in that listing and in
 
 | Request → Reply | Name | dataArea highlights |
 |---|---|---|
-| 1101 → 1102 | login | req `{opt, minProtocolVer}`; reply: IBG_SN, FHP_SN, BMS_SN, PE_SN, all `*_VER` (field shapes unverified — see below) |
+| 1101 → 1102 | login | req `{opt, minProtocolVer}`; reply: a 27-key manifest — IBG_SN, FHP_SN, BMS_SN, PE_SN, all `*_VER`, the `*_HW_VER` lists (13 lists, 14 scalars on V12R02B60D00 — see below) |
 | 1109 → 1110 | wifi_scan | nearby APs |
 | 1111 → 1112 | wifi_config | wifi_SSID, **wifi_Pw**, ap_SSID, ap_Pw, wifi_Safety |
 | 1113 → 1114 | connectivity | routerStatus, netStatus, awsStatus |
@@ -146,20 +146,35 @@ history — all of which are in that listing and in
 > identified as **Debug Mode** and verified by write and read-back — see
 > [Debug Mode (1821)](#debug-mode-1821-and-the-grid-power-plane-limits-1701) below.
 
-#### What the 1102 login manifest does *not* tell you
+#### The 1102 login manifest: which fields are lists
 
-The login reply carries the serial/version manifest, and `client.FIRMWARE_FIELDS` names
-the 17 fields this library extracts from it. **Which of them are per-aPower lists and
-which are scalars is unverified.** `FHP_SN` is handled as a list of aPower serials
-alongside `FHP_NUM`, and that is what this library's emulator serves — but there is **no
-1102 capture in this repository** to confirm it, so the emulator's shape is synthesis,
-not evidence. Six of the named fields (`FPGA_VER`, `BL_VER`, `TH_VER`, `SyHdVersion`,
-`BMS_SN`, `PE_SN`) are not produced by the emulator at all.
+**Measured on the reference aGate, 2026-10-31** (`IBG_VER V12R02B60D00_260924`,
+`protocolVer V1.12.02`, one read-only login; recorded in the 1101 entry of
+[`catalog.py`](https://github.com/david2069/franklinwh-direct-connect-api/blob/main/franklinwh_direct_connect_api/catalog.py)).
+The reply had 27 keys:
 
-`FIRMWARE_FIELDS` is a flat key filter and `firmware()` passes values through verbatim,
-so **the flat tuple is not a claim that these fields are scalar.** Settling it needs one
-live 1102 off real hardware, recorded with the firmware version and the serials masked
-(BACKLOG `DEF-NO-1102-CAPTURE`).
+- **13 are lists:** `FHP_SN`, `PE_SN`, `BMS_SN`, `FPGA_VER`, `DCDC_VER`, `INV_VER`,
+  `BMS_VER`, `BL_VER`, `TH_VER`, `PE_HW_VER`, `BMS_MAIN_HW_VER`, `BMS_BL_HW_VER`,
+  `BMS_TH_HW_VER`.
+- **14 are scalars:** `IBG_SN`, `IBG_VER`, `APP_VER`, `AWS_VER`, `SL_VER`, `METER_VER`,
+  `protocolVer`, `FHP_NUM`, `SyHdVersion`, `deviceType`, `threePhasePvPower`, `opt`,
+  `result`, `reason`.
+- **There is no `SUNSPEC_FW` key.**
+
+The key set is firmware-specific: the `V12R02B30D06_260304` capture had 23 keys, without
+the four `*_HW_VER` lists ([FIRMWARE_MAP.md](FIRMWARE_MAP.md) §3).
+
+**Still open: one entry per aPower.** That site has one aPower, and every list held one
+element. That a list has one entry *per aPower* — and that entry *i* is the aPower that
+`1833` addresses as `id` *i+1* — is not established; no multi-aPower site has been read.
+
+`client.FIRMWARE_FIELDS` names the 24 fields `firmware()` passes through (everything above
+except `opt`/`result`/`reason`), verbatim. **This library's emulator does not serve the
+measured shape:** its manifest has 13 keys, serves `BMS_VER`, `INV_VER` and `DCDC_VER` as
+strings rather than lists, and leaves out `SL_VER`, `FPGA_VER`, `BL_VER`, `TH_VER`,
+`SyHdVersion`, `BMS_SN`, `PE_SN`, the four `*_HW_VER` lists, `deviceType` and
+`threePhasePvPower` (checked against `SyntheticSite.login_manifest()` on `main` after
+0.7.0). Test manifest parsing against the shapes above, not against the emulator.
 
 ### Writes (control) — the `opt` convention
 
@@ -211,7 +226,17 @@ verify at the interface/service level, polling over a short window, not once.
 > (`1405`/`1725`/`1727`) ACK `result:0` but did not persist; the one dated full-block test
 > with firmware recorded is `1405` on 2026-09-11, `V12R02B30D06`. Setting a
 > reserve via the FranklinWH **cloud** API changed the **local** `1726` value within ~8 s
-> (2026-07-29/30). **Set reserves via the cloud** (`franklinwh-cloud` `update_soc` /
+> (2026-07-29/30).
+>
+> **Retested on 2026-11-27, `V12R02B60D00_260924`, with Debug Mode off and on — negative.**
+> A full 9-field `1405` block (`selfMinSoc` 0→12) and a full `1727` `opt:3` Self entry
+> (`reserved_soc` 5→10) were each sent with Debug Mode (`1821`) off and then on. Every
+> frame got `result:0` (the `1405` reply echoed 12), and nothing persisted: read back at
+> +0, +5 and +15 s, `selfMinSoc` stayed 0 and `1726 reserved_soc` stayed 5. One run, one
+> site, owner present; `1725` and the TOU reserve were not tried (BACKLOG
+> `DEF-RESERVED-SOC-RESEARCH`, T-RESERVE-DEBUG result).
+>
+> **Set reserves via the cloud** (`franklinwh-cloud` `update_soc` /
 > `POST hes-gateway/terminal/tou/updateSocV2`); read them locally with `mode --list`. (A SPAN PICS, revision not recorded, was cited as noting the
 > reserve **resets on mode change**.)
 
@@ -285,14 +310,18 @@ Add new rows to `franklinwh_direct_connect_api/catalog.py` as more codes are obs
 only** — `gridImportLimit` (−1 = unlimited).
 
 !!! warning "The 1701 key set is firmware-dependent"
-    `gridImportLimit` is **absent** from all four `1702` replies captured on
-    `V12R02B30D06_260304`, and **present** on `V12R02B60D00`. Do not assume the key
-    exists.
+    `gridImportLimit` and `csipAuxFallbackExportLimit` are **absent** from all four `1702`
+    replies captured on `V12R02B30D06_260304`, and **present** on `V12R02B60D00` (21 → 23
+    keys, read 2026-11-26). Do not assume either key exists. What
+    `csipAuxFallbackExportLimit` means is not established.
 
-    This is the second command known to change its key set with firmware — `1102` gained
-    `PE_HW_VER`, `BMS_MAIN_HW_VER`, `BMS_BL_HW_VER` and `BMS_TH_HW_VER` over the same
-    upgrade, on the same gateway with nothing swapped. **Treat a manifest or profile key
-    set as firmware-specific, and record `IBG_VER` beside any key list you publish.** Whether a write to them is **stored** depends on something that has not
+    `1102`, `1301` and `1901` changed their key sets over the same upgrade, on the same
+    gateway with nothing swapped ([FIRMWARE_MAP.md](FIRMWARE_MAP.md) §3). **Treat a
+    manifest or profile key set as firmware-specific, and record `IBG_VER` beside any key
+    list you publish.** `franklinwh_direct_connect_api.keysets` publishes the recorded key
+    sets per firmware.
+
+Whether a write to the limits is **stored** depends on something that has not
 yet been pinned down:
 
 | condition | result | when |
@@ -312,8 +341,9 @@ Three things follow, and they travel together or not at all:
    (2026-10-24 01:23 NZDT) — so the import limit is a *third* field, and which one the
    aGate honours cannot be inferred from the names.
 
-One site, throughout. Reserve-SoC writes (`1726`, `1405`, `1727`) still do **not** apply,
-with Debug Mode on or off.
+One site, throughout. Reserve-SoC writes (`1405`, `1727`; `1726` is the reply that
+*reads* the per-mode reserve) still do **not** apply, with Debug Mode on or off
+(2026-11-27, V12R02B60D00; see the reserve note above).
 
 #### What 1823 and 1825 might be
 
@@ -356,8 +386,9 @@ so the two channels agree. Available as `franklinwh_direct_connect_api.run_statu
     (with an empty `name`) — never `run_status == 9`. `run_status` keeps reporting the
     battery's direction, which under a force is still correct.
 
-    Source: `docs/RUN_STATUS_AND_MODE.md` in the sibling `franklinwh-local-bridge`
-    repository — **a claim relayed from that repository, not re-verified in this one.**
+    Source: `docs/RUN_STATUS_AND_MODE.md` in the sibling
+    [`franklinwh-direct-connect-bridge`](https://github.com/david2069/franklinwh-direct-connect-bridge)
+    repository (formerly `franklinwh-local-bridge`) — **a claim relayed from that repository, not re-verified in this one.**
     One site, one firmware, one observation; and only a *Modbus*-originated force was
     tested. Whether a cloud/aggregator-originated VPP dispatch also sets `ibgRunStatus`
     to 9 is **unverified**. Values `3`, `4` and `8` likewise have no local sighting
