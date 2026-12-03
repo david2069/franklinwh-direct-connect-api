@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-04
+
 ### Added
 
 - **`network` command and `network` module: what the aGate is connected on, a Wi-Fi scan,
