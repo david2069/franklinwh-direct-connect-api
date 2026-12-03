@@ -93,7 +93,8 @@ def exchange_kind(cmd: int, req: dict) -> str:
 
 def summarise(samples: list[tuple[dict, dict]]) -> dict:
     req_keys: dict[str, str] = {}
-    reply_types: dict[str, str] = {}
+    reply_types: dict[str, str] = {}     # insertion order = first-seen order on the wire
+    items: dict[str, set] = defaultdict(set)
     present = defaultdict(int)
     codes: dict[str, set] = {"opt": set(), "result": set(), "reason": set()}
     for req, rep in samples:
@@ -104,13 +105,17 @@ def summarise(samples: list[tuple[dict, dict]]) -> dict:
             t = kind_of(v)
             if reply_types.setdefault(k, t) != t:
                 reply_types[k] = "mixed"
+            if isinstance(v, list):
+                items[k].update(kind_of(x) for x in v)
         for c in codes:
             if c in rep:
                 codes[c].add(rep[c])
     n = len(samples)
     return {
         "request_keys": dict(sorted(req_keys.items())),
-        "keys": dict(sorted(reply_types.items())),
+        "keys": reply_types,
+        "key_order": "recorded",
+        "list_items": {k: (sorted(v)[0] if len(v) == 1 else "mixed") for k, v in sorted(items.items()) if v},
         "keys_not_always_present": sorted(k for k, c in present.items() if c < n),
         "codes": {c: sorted(v) for c, v in codes.items() if v},
         "samples": n,
@@ -145,10 +150,12 @@ def derive_b60(b30: dict) -> dict:
         src = b30[str(cmd)]["read"]
         keys = dict(src["keys"])
         for k in B60_ADDITIONS.get(cmd, []):
-            keys[k] = "number"
+            keys[k] = "number"   # appended: where they sit on the wire was not recorded
         cmds[str(cmd)] = {"read": {
             "request_keys": src["request_keys"],
-            "keys": dict(sorted(keys.items())),
+            "keys": keys,
+            "key_order": "derived",
+            "list_items": src["list_items"],
             "keys_not_always_present": src["keys_not_always_present"],
             "codes": None,   # the 2026-11-26 record compared keys, not codes
             "samples": 1,
@@ -158,6 +165,8 @@ def derive_b60(b30: dict) -> dict:
     cmds["1101"] = {"read": {
         "request_keys": {"minProtocolVer": "string", "opt": "number"},
         "keys": dict(sorted(B60_LOGIN.items())),
+        "key_order": "sorted",   # the 2026-10-31 record lists the keys by kind, not wire order
+        "list_items": {},
         "keys_not_always_present": [],
         "codes": {"opt": [0], "result": [0], "reason": [0]},
         "samples": 1,
@@ -183,6 +192,10 @@ def build(b30_path: str) -> dict:
                   "absent from 'cmds' is listed in 'uncaptured' and has no recorded key set. "
                   "One site; a key set is what that site returned, not a specification."),
         "key_kinds": ["number", "string", "bool", "list", "object", "null", "mixed"],
+        "key_order": ("'recorded': keys in the order first seen on the wire; 'derived': the "
+                      "source firmware's order with recorded additions appended; 'sorted': "
+                      "the wire order was not recorded."),
+        "list_items": "kind of the elements of each list key, where the list held any.",
         "firmware": {
             B30: {"recordings": [B30_RECORDING], "cmds": b30, "uncaptured": uncaptured(b30)},
             B60: {"recordings": B60_RECORDINGS, "cmds": b60,

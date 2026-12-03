@@ -95,3 +95,16 @@ def test_login_lists_and_scalars_b60():
 
 def test_file_is_stable_json():
     assert json.loads(RAW) == DATA
+
+
+@pytest.mark.parametrize("fw,cmd,kind,e", list(entries()))
+def test_order_and_list_items_are_declared(fw, cmd, kind, e):
+    assert e["key_order"] in ("recorded", "derived", "sorted")
+    assert set(e["list_items"]) <= {k for k, v in e["keys"].items() if v == "list"}
+    assert set(e["list_items"].values()) <= set(DATA["key_kinds"])
+
+
+def test_recorded_order_is_the_wire_order():
+    # The capture's 1102 begins opt, result, reason, IBG_SN (first-seen order, not sorted).
+    assert list(keysets.reply_keys(B30, 1101))[:4] == ["opt", "result", "reason", "IBG_SN"]
+    assert FW[B30]["cmds"]["1101"]["read"]["list_items"]["FHP_SN"] == "string"
