@@ -20,6 +20,16 @@ uses [Semantic Versioning](https://semver.org/).
 - `SyntheticSite(..., marker=...)`: up to four letters or digits inserted after the
   `MOCK`/`MFHP` prefix of the generated serials. The default (`""`) keeps the existing
   output exactly. (#66)
+- **Recorded reply key sets** in `franklinwh_direct_connect_api/data/keysets.json`, read
+  with `franklinwh_direct_connect_api.keysets`. For each firmware and cmdType the file
+  holds the reply's key names, each key's kind (number, string, list, and so on) and the
+  `opt`/`result`/`reason` codes seen. It holds no values and no serials.
+  - It covers `V12R02B30D06_260304`, from an app capture: 16 cmdTypes, both reads and writes.
+  - It covers `V12R02B60D00_260924`, derived from live reads: 13 cmdTypes, reads only.
+  - Every other catalogued cmdType is listed as uncaptured.
+
+  The FranklinWH Gateway Emulator checks its replies against this file
+  (david2069/franklinwh-gateway-emulator#402). (#68)
 
 ## [0.7.0] — 2026-12-03
 
