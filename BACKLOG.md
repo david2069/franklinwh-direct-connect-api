@@ -2382,6 +2382,39 @@ that was a conclusion drawn from discards on one firmware. The text below is kep
 historical record, and its "cloud-owned / read-only cache" wording is a hypothesis, not a
 finding. **Filed:** 2026-07-29
 
+**2026-12-05:** re-tested on V12R02B65D00 (result below), negative. No further tests are
+planned; the owner's direction is to record it and move on. Set reserves through the cloud.
+
+### T-RESERVE-B65D00 result (2026-12-04 22:12 → 2026-12-05 01:03 AEDT, owner approved) — negative
+
+Run on V12R02B65D00_261113 (protocolVer V1.12.02), one site, over Direct Connect. No Debug
+Mode, and no `1821`/`1823`/`1825` or `1205` writes. A fresh connection per probe. Read-backs
+of `1726` and `1405` after each write, at +0/+5/+15/+60 s for the real-value writes. Baseline
+reserves: Emergency Backup 100, Solar & Battery Plan (TOU) 20, Self-Consumption 5, Smart
+Energy Dispatch 13. `1405` all 0 except `BBBackupSoc` 20.
+
+| Step | Frame | Reply | Read-back |
+|---|---|---|---|
+| A | `1725` full list echoed unchanged, `opt` 0, 2, 3, 4, 5, 6, 7 | **no reply** to any `opt` (12 s; `opt` 0 also 25 s) | unchanged |
+| C | `1405` full 9-field block unchanged, `opt` 2–7 | `result:0`, echoing the `opt` sent | unchanged |
+| B | `1405` `opt` 2–7, `selfMinSoc` 0→12 | `result:0`, echoes 12 | `selfMinSoc` 0; reserves unchanged to +60 s |
+| B | `1725` `opt:3`, full list, Self-Consumption `reserved_soc` 5→10, `current_id` = active | no reply | reserve 5 to +60 s; mode unchanged |
+| D | `1405` `opt:1` (`selfMinSoc` 12), then `1727` `opt:3` re-select of the active mode | `result:0`, `result:0` | unchanged to +60 s |
+| D | `1725` `opt:3` (Self-Consumption 10), then `1727` `opt:3` re-select | no reply, `result:0` | unchanged to +60 s |
+
+- **Findings.** `1725` answers `opt:1` (the read the library uses) and nothing else, so it has
+  no write `opt` in 0–7. `1405` accepts every `opt` 1–7 identically and stores none of them.
+  A mode re-select after a write does not commit it.
+- **Not caused by the test.** A Smart Energy Dispatch → Self-Consumption change at 22:13 was
+  the owner switching the mode (owner's statement; the method was not recorded). The site
+  stayed on Self-Consumption afterwards, by the owner's choice.
+- **Conditions.** The owner's Storm Hedge put the site in Emergency Backup from 23:02 to
+  01:39 (app messages), so steps A (from 00:50), B, C and D ran during it. In that window
+  `1726` still read Self-Consumption, and `1301` read `mode` 6 and `run_status` 0 (one
+  observation; not a mapping). Detecting Storm Hedge is the Bridge's work (owner, 2026-12-05).
+- **Not covered:** Debug Mode on (B60D00 only); the TOU reserve; a `1727` full-entry write on
+  B65D00 (B60D00 only).
+
 ### What has not been tried (2026-11-27)
 
 - **No reserve write on V12R02B60D00** (before 2026-11-27; see the result below). Every recorded attempt predates that firmware: the
