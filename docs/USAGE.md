@@ -127,13 +127,13 @@ almost all read-only; only a handful write.
 | Group | Commands | Notes |
 |-------|----------|-------|
 | **Offline tooling** | `decode`, `analyze`, `proxy`, `catalog`, `scan`, `emulate` | No `--host` needed |
-| **Live — composed views** | `health`, `firmware`, `accessories`, `battery` (alias `bms`), `tou`, `energy_rollup`, `grid_profile`, `probe`, `mode` (alias `mode_page`) / `offgrid` / `der_comms` / `debug_mode` with no `--set*` | Several cmdTypes per command, formatted for reading |
+| **Live — composed views** | `health`, `firmware`, `accessories`, `battery` (alias `bms`), `tou`, `energy_rollup`, `grid_profile`, `probe`, `mode` (alias `mode_page`) / `offgrid` / `der_comms` / `debug_mode` with no `--set*`, `network status` / `network scan` (alias `net`) | Several cmdTypes per command, formatted for reading |
 | **Live — one per cmdType** | every name in `franklinwh-direct-connect catalog` — `power_flow`, `energy_history`, `smart_circuits`, `battery_cells`, `network_interfaces`, `generator`, the 25 `grid_*` blocks, … | Read-only; all accept `--watch`/`--count` |
-| **Live — writes** | `mode --set`, `offgrid --set`, `der_comms --set-modbus/--set-2030-5`, `debug_mode --set`, `reboot` | See the verification note below |
+| **Live — writes** | `mode --set`, `offgrid --set`, `der_comms --set-modbus/--set-2030-5`, `debug_mode --set`, `reboot`, `network set-wifi` | See the verification note below |
 | **Live — raw** | `call <cmdType>` | Read by default; `--data '{"opt":1,…}'` writes any cmdType (no verification) |
 
-On 0.7.0 that is **86 commands, 88 subcommand names** with the aliases `bms` and
-`mode_page`: 20 purpose-built
+On 0.10.0 that is **87 commands, 90 subcommand names** with the aliases `bms`,
+`mode_page` and `net`: 21 purpose-built
 ones (counting `call`) and 66 generated, one per remaining catalogued cmdType, so the
 catalog and the CLI cannot drift. (The catalog has 70 cmdTypes; `mode_page`, `offgrid`,
 `der_comms` and `debug_mode` are served by purpose-built commands.) Run
@@ -151,6 +151,7 @@ catalog and the CLI cannot drift. (The catalog has 70 cmdTypes; `mode_page`, `of
 > | `der_comms --set-2030-5` | re-reads `1205` and reports `enable` / whether it has registered (`lfdi`) |
 > | `debug_mode --set on\|off` | re-reads `1821` and prints `verified`; asks to confirm before turning it on (`--force` skips that). **On stops normal battery operation** |
 > | `reboot --wait` | polls `:9000` down→up, and re-discovers the IP if it changed |
+> | `network set-wifi` | refuses unless another transport could carry traffic if Wi-Fi fails; then polls `1113`/`1117` until `currentNetType` is Wi-Fi with an address and the SSID matches (default 180 s; exit 3 on timeout) |
 > | `offgrid --set` | **nothing** — it prints the aGate's `result`/`reason` only. Re-run `offgrid` to confirm it took |
 > | `call … --data` | nothing at all |
 >
@@ -245,6 +246,47 @@ franklinwh-direct-connect --host 10.100.1.1 call 1723 --data '{"opt":1,"offgridS
 > Enabling **IEEE 2030.5 / SEP2** (`--set-2030-5 on`) hands battery dispatch to a DERMS
 > server and prompts to confirm. Reserved-SoC (`1405`) remains **withheld** — it is
 > acknowledged and not persisted locally (no working local write found; set it via the cloud). See [PROTOCOL_DESIGN_REQUIREMENTS.md](https://github.com/david2069/franklinwh-direct-connect-api/blob/main/PROTOCOL_DESIGN_REQUIREMENTS.md).
+
+### Network and Wi-Fi
+
+`network` (alias `net`) replicates the franklinwh-cloud `network` command over Direct
+Connect. The cloud's sendMqtt codes map one-for-one: 317→`1117` interfaces,
+339→`1113` connectivity, 341→`1119` interface switches, 335→`1109` Wi-Fi scan,
+337→`1111` Wi-Fi config. Passwords are never printed or returned.
+
+```bash
+franklinwh-direct-connect --host 10.100.1.1 network status             # active transport, interfaces, write safety
+franklinwh-direct-connect --host 10.100.1.1 network status --json
+franklinwh-direct-connect --host 10.100.1.1 network scan               # visible networks by signal (~15 s)
+franklinwh-direct-connect --host 10.100.1.1 network scan --min-rssi 40
+
+# Re-join the network the aGate already stores (the app's Wi-Fi "Confirm"):
+franklinwh-direct-connect --host 10.100.1.1 network set-wifi --ssid <SSID> --use-stored
+# Join a different network (the app's "Configure"); prompts for the password,
+# or reads FWH_WIFI_PASSWORD:
+franklinwh-direct-connect --host 10.100.1.1 network set-wifi --ssid <SSID>
+```
+
+- **`status`** reports which transport the gateway selected (Ethernet, Wi-Fi or 4G), each
+  interface, and whether a Wi-Fi write would be safe: another transport must be able to
+  carry traffic if the write fails. An idle Ethernet port is not counted unless you pass
+  `--trust-ethernet`.
+- **`set-wifi`** writes `1111` `opt:1` with the SSID and password. The aGate's own access
+  point fields are echoed from the read. It is refused (exit 2, nothing sent) when nothing
+  else could take over. For a new network (without `--use-stored`) it scans first, and also
+  refuses a target weaker than `--min-rssi` (default 30) or missing from the scan. `--allow-no-fallback` and `--allow-weak-signal` override those checks.
+  **An accepted write is not a working link**: a wrong password is also accepted, which is
+  why the command polls until the link is confirmed.
+- **Bands.** FranklinWH documents disagree on 5 GHz. The 4G Data Plan Operating Manual
+  v1.1.01 (2023-03-22) says 2.4 GHz only; the newer AU support page "Connecting your
+  FranklinWH system to the internet" lists 2.4 and 5 GHz. `scan` warns about this.
+- **Hardware status:** `scan` and a `1111` re-assert of the stored network have run on
+  V12R02B65D00 (2026-12-04). A switch from 4G back to Wi-Fi with `set-wifi` has not yet been
+  recorded on hardware (#78).
+
+From Python: `network_state(client)`, `scan_wifi(client)` and
+`switch_to_wifi(client, ssid, password=None, use_stored=False)` in
+`franklinwh_direct_connect_api.network`.
 
 ### Watch / polling
 

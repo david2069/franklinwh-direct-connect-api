@@ -403,6 +403,18 @@ franklinwh-direct-connect -i 192.0.2.110 offgrid --set on --soc 5
 franklinwh-direct-connect -i 192.0.2.110 offgrid --set off     # reconnect
 ```
 
+Network and Wi-Fi (the cloud CLI's `network` command, over Direct Connect):
+
+```bash
+franklinwh-direct-connect -i 192.0.2.110 network status        # active transport + write safety
+franklinwh-direct-connect -i 192.0.2.110 network scan          # visible Wi-Fi networks by signal
+franklinwh-direct-connect -i 192.0.2.110 network set-wifi --ssid <SSID> --use-stored   # app's "Confirm"
+```
+
+`set-wifi` refuses unless another transport (usually 4G) could carry traffic if the
+write fails, then polls until the link is confirmed. See
+[USAGE: Network and Wi-Fi](docs/USAGE.md#network-and-wi-fi).
+
 In Python:
 
 ```python
