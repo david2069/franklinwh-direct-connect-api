@@ -3,8 +3,9 @@
 **What this is.** This library's assessment of how faithfully the
 [FranklinWH Gateway Emulator](https://github.com/david2069/franklinwh-gateway-emulator)
 answers the Direct Connect (TCP `sendMqtt`) API. It is a **dated baseline**. Later reviews
-get their own dated file and are scored against this one. This file is not edited to track
-fixes.
+get their own dated file and are compared against this one. This file is not edited to track
+fixes. *Presentation revised 2026-12-05: the weighted rubric (6.5 / 10) was replaced by the
+plain counts under "Results in plain English". The findings are unchanged.*
 
 **It is a consumer's view, not the Emulator's own scope statement.** The Emulator states
 its scope in its own `CLAUDE.md`. Where the two disagree, that file is the Emulator's
@@ -24,7 +25,6 @@ exercise the wire.
 
 ## Summary
 
-- **Rating: 6.5 / 10** for Direct Connect fidelity.
 - **Coverage.** Each of the library's 69 catalogued read cmdTypes was sent once per profile:
   - **31** got a real reply;
   - **37** got `result:1, reason:4` ("does not exist");
@@ -38,18 +38,51 @@ exercise the wire.
 - **Framing is shared with the library.** The Emulator imports this library's `protocol`
   module, so a framing bug would pass in both.
 
-## Rubric
+## Results in plain English
 
-| Line | Score |
-|---|---|
-| Command coverage | 1.0 / 2.0 |
-| Shape fidelity, B30 profile | 1.6 / 2.0 |
-| B60 fidelity (the default profile) | 0.6 / 1.5 |
-| Protocol and error behaviour | 1.0 / 1.5 |
-| Stateful writes | 1.2 / 1.5 |
-| Evidence labelling and certifiability | 0.6 / 1.0 |
-| Operability and own tests | 0.45 / 0.5 |
-| **Total** | **6.45, rounded to 6.5** |
+**What the words mean:**
+
+- **Not implemented:** the Emulator replies "this command does not exist" (`result:1, reason:4`).
+- **No response:** the command was sent and nothing came back before the timeout.
+- **Wrong response:** it answers, but fields differ from a recorded read of the real aGate.
+- **Matches:** it answers, and the fields have been checked against a capture of the real aGate.
+- **Not checked:** it answers, but nobody has compared that reply with the real aGate.
+- **Unknown on hardware:** the real aGate's behaviour has never been measured, so there is
+  nothing to compare against. Not counted as a failure.
+
+**Does it answer?** Each of the library's 69 read commands was sent once per profile.
+
+| Result | Commands | Share |
+|---|---|---|
+| Answers | 31 | 45 % |
+| Not implemented | 37 | 54 % |
+| No response | 1 (1727 with `opt:0`) | 1 % |
+
+Some of the 37 are commands the real aGate is recorded answering: Wi-Fi config 1111, network
+1117 and the rest of the network bundle, and the compliance block 1251–1277 (gap 2).
+
+**When it answers, is it right?**
+
+| Profile | Matches | Wrong response | Not checked |
+|---|---|---|---|
+| B30D06 (older firmware) | 20 commands, 312 fields, pinned to a capture by the Emulator's own test | login 1101: 21 of the 23 fields recorded | the other answered commands |
+| B60D00 (the default) | none shown | all 3 that this library has measured: power flow 1301 and generator/V2L 1901 lack the V2L fields; settings 1701 lacks `csipAuxFallbackExportLimit` | the other answered commands |
+
+So on the default profile, every reply this library could check against hardware was wrong.
+
+**Writes:** the generator block write reads back as written, mode, smart-circuit and
+off-grid writes show in the related reads, and partial writes are refused with `-2`, as the
+hardware records describe. See "What it gets right".
+
+**Error handling:** refusal codes, closing on out-of-band codes and ignoring even codes match
+this library's records. The 9999 error frame is never sent, and current firmware has not been
+shown to send it either, so that is unknown on hardware.
+
+**Unknown on hardware:** login enforcement, the `equipNo` check, the connection limit, and
+fault modes. The Emulator accepts anything here; nobody has measured what the aGate does.
+
+**Independence:** the Emulator uses this library's own framing code, so a framing bug would
+pass in both. No test checks the Emulator against a real capture byte for byte (gap 9).
 
 ## Evidence (quoted from the run)
 
