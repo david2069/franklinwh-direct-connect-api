@@ -280,9 +280,53 @@ franklinwh-direct-connect --host 10.100.1.1 network set-wifi --ssid <SSID>
 - **Bands.** FranklinWH documents disagree on 5 GHz. The 4G Data Plan Operating Manual
   v1.1.01 (2023-03-22) says 2.4 GHz only; the newer AU support page "Connecting your
   FranklinWH system to the internet" lists 2.4 and 5 GHz. `scan` warns about this.
-- **Hardware status:** `scan` and a `1111` re-assert of the stored network have run on
-  V12R02B65D00 (2026-12-04). A switch from 4G back to Wi-Fi with `set-wifi` has not yet been
-  recorded on hardware (#78).
+- **Hardware status:** on V12R02B65D00, `scan` and a `1111` re-assert of the stored network
+  ran on 2026-12-04, and `set-wifi --use-stored` brought the aGate back from 4G to Wi-Fi on
+  2026-12-05 (one run, #78). Joining a *new* network, and a verify timeout, have not run on
+  hardware.
+
+#### Worked example: back from 4G to Wi-Fi
+
+Recorded on the reference aGate (V12R02B65D00), 2026-12-05 AEDT; the SSID is masked.
+
+1. Check what it is on. At 14:40:11 `network status` showed the active transport as
+   **4G Mobile** (raw signal 22), Wi-Fi with **no link** although its signal read 62 %, and
+   both Ethernet ports down. The aGate still answered on the LAN while on 4G, which is
+   what makes a local fix possible.
+2. Re-join the stored network:
+
+   ```bash
+   franklinwh-direct-connect --host <AGATE_IP> network set-wifi --ssid <SSID> --use-stored --yes --json
+   ```
+
+   ```json
+   {
+     "requested": {"ssid": "<SSID>", "password_source": "the aGate (stored)"},
+     "before": {"active": "4G Mobile"},
+     "preflight": {"passed": true, "target": "wifi", "fallback": "4g", "fallbacks": ["4g"],
+                   "unverified_fallbacks": [], "target_signal_pct": null, "reasons": [],
+                   "overrides": []},
+     "write_ack": {"opt": 1, "result": 0, "reason": 0},
+     "verification": {"state": "connected", "elapsed_s": 20.4, "polls": 2,
+                      "unreachable_polls": 0,
+                      "after": {"type_id": 3, "ip": "<AGATE_IP>", "ssid_matches": true}}
+   }
+   ```
+
+   Exit code 0. The address did not change.
+3. Confirm separately. At 14:41:17 `network status` showed **Wi-Fi** active, link up, signal
+   66 %, and 4G with no link.
+
+#### Troubleshooting
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `status`: active **4G Mobile** | The aGate chose 4G. It answered on the LAN while on 4G on 2026-12-03 and 2026-12-05, so the local API can still reach it | `set-wifi --ssid <SSID> --use-stored`, as in the example |
+| Wi-Fi shows a signal but **link down** | Signal is not a link: on 2026-12-05 Wi-Fi read 62 % with no link while on 4G | Go by the active transport and the link, not the signal |
+| `awsStatus` 1113 and 1117 disagree | These self-report flags contradicted each other on this aGate (2026-12-03, 2026-12-05) | Ignore them. The active transport comes from `currentNetType` and the interface address |
+| `set-wifi` exit **2**, "No write was sent" | Preflight refused: nothing else could carry traffic if the write fails, or (new network) the target was weak or not in the scan | Fix the cause. `--allow-no-fallback` can strand the gateway; use it only on site |
+| `set-wifi` exit **3**, "Not confirmed" | The write was accepted but the link did not come up within `--verify-timeout` (default 180 s). A wrong password is also accepted. Not yet seen on hardware | Run `network status`. The write is not repeated automatically |
+| Connection refused or no answer on port 9000 | The local API cannot reach the aGate, so nothing here can fix it. Over Direct Connect the aGate's event log (`1829`) held no entries on 2026-12-05, after three such outages logged by the DC Bridge | Use the FranklinWH app, or the franklinwh-cloud `network` command if the aGate is online through the cloud |
 
 From Python: `network_state(client)`, `scan_wifi(client)` and
 `switch_to_wifi(client, ssid, password=None, use_stored=False)` in
