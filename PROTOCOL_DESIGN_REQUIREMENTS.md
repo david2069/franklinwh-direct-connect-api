@@ -84,10 +84,12 @@ ping. The reference is the FranklinWH Modbus Bridge UI: `Test OK 16.6ms`, `9000:
 **The aGate has multiple network interfaces** (eth0, eth1, WiFi, **4G/cellular** — see
 cmdType `1119` network_switches / `1117` network_interfaces) and **can fail over to 4G
 after a reboot**, leaving the LAN entirely. Observed: a reboot took `192.0.2.110` off
-the network and the aGate came up on **4G** — the local API is then **unreachable by
-design** (sendMqtt/Modbus are LAN-only; on 4G it is cloud-reachable only). Recovery: it
-must rejoin WiFi/ethernet (via the app's network settings, or on its own). A failed
-local health check does **not** mean the aGate is down — it may just be off-LAN on 4G.
+the network and the aGate came up on **4G**, and the local API could not reach it.
+**That is not always so:** on 2026-12-03 and 2026-12-05 (V12R02B65D00) the aGate was on 4G
+(`currentNetType` 4) and still answered Direct Connect on the LAN, and on 2026-12-05
+`network set-wifi --use-stored` brought it back to Wi-Fi locally (#78). When it does not
+answer, recovery is through the app or the cloud. A failed local health check does **not**
+mean the aGate is down — it may be off the LAN on 4G.
 
 **Re-discovery:** the aGate **can also come back on a different IP after a reboot**
 (observed: `.110` → gone; DHCP re-lease). Do not assume a fixed IP. Provide/point to
