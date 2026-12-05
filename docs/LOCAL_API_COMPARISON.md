@@ -104,10 +104,10 @@ discards. See [the table in USAGE](USAGE.md#writes-from-the-library).
 * **Discovery** — LAN scan for gateways on TCP 9000 with a real login handshake.
 * **Proxy / pcap decode / analyze** — a transparent decoding relay and offline capture
   tooling.
-* **CLI** — 20 purpose-built subcommands (`battery`, `mode`, `tou`, `energy_rollup`,
-  `grid_profile`, `der_comms`, `debug_mode`, `accessories`, `scan`, `health`, `emulate`,
-  `probe`, `call`, …) plus 66 generated, one per remaining catalogued cmdType — 86 commands
-  on 0.7.0, 88 subcommand names with the aliases `bms` and `mode_page`.
+* **CLI** — 21 purpose-built subcommands (`battery`, `mode`, `tou`, `energy_rollup`,
+  `grid_profile`, `der_comms`, `debug_mode`, `accessories`, `network`, `scan`, `health`,
+  `emulate`, `probe`, `call`, …) plus 66 generated, one per remaining catalogued cmdType —
+  87 commands on 0.10.0, 90 subcommand names with the aliases `bms`, `mode_page` and `net`.
 
 Not in this library, and listed here only because people look for it: Home Assistant
 entities, MQTT discovery, a REST API and a web UI are the
@@ -162,7 +162,7 @@ success is verified. voidstarr's code is clean and typed with a solid README exa
 the per-call documentation is lighter.
 
 **Examples.** A quick-start in the README, a how-to in `docs/USAGE.md`, and — uniquely —
-a **CLI of 86 commands** that is itself a set of worked examples: every command is a
+a **CLI of 87 commands** that is itself a set of worked examples: every command is a
 call into the library you can read, run offline against the emulator, or point at real
 hardware.
 
