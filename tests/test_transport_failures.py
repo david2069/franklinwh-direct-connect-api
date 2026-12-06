@@ -248,3 +248,21 @@ def test_an_unrecorded_command_is_not_judged(emus):
     t = _transport(emu.port)
     assert t.request(cmd, "X", {"opt": 0}).data_area == {"opt": 0, "result": 0, "reason": 0}
     t.close()
+
+
+# -- #98: the aGate's 1726 does not always echo snno ---------------------------------------
+def test_mode_list_accepts_a_1726_with_another_snno(emus):
+    emu = emus(stale_snno={1725: 999})            # every 1726 carries a foreign snno
+    c = DirectConnectClient("127.0.0.1", emu.port, timeout=T, retries=0)
+    c.ensure_session()
+    assert c.mode_list()["current_id"]            # paired by cmdType, as before 0.10.1
+    assert c.transport.stale_frames == 0
+    c.close()
+
+
+def test_other_replies_still_need_their_own_snno(emus):
+    emu = emus(stale_snno={1301: 999})
+    t = _transport(emu.port, retries=0)
+    with pytest.raises((TimeoutError, TransportError)):
+        t.request(1301, "X", {"opt": 0})
+    assert t.stale_frames == 1

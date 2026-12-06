@@ -74,6 +74,12 @@ class WriteUnconfirmed(TransportError):
             f"Whether it was applied is unknown: read it back.")
 
 
+#: Reply cmdTypes whose ``snno`` the aGate does not always echo, so it is not checked (#98).
+#: On V12R02B65D00 (2026-12-06) a 1725 read was sometimes answered by a 1726 carrying an
+#: EARLIER 1725 request's snno, and its own reply never came. These replies are paired by
+#: cmdType alone, as before 0.10.1.
+SNNO_UNCHECKED = frozenset({1726})
+
 #: The status fields every reply carries. A read reply with nothing else carries no data.
 ENVELOPE_KEYS = frozenset({"opt", "result", "reason"})
 
@@ -336,7 +342,8 @@ class DirectConnectTransport:
             return True
         if fr.cmd_type != want_cmd:
             return False
-        if self._want_snno is not None and fr.snno != self._want_snno:
+        if (self._want_snno is not None and fr.snno != self._want_snno
+                and fr.cmd_type not in SNNO_UNCHECKED):
             self.stale_frames += 1
             self._emit("stale_frame")
             _log.warning("discarded a stale %s reply (snno %s, awaiting %s)",
