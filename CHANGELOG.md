@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.2] — 2026-12-06
+
 ### Fixed
 
 - **A read answered with no data is no longer returned as if it were data** (#1, part 2).
