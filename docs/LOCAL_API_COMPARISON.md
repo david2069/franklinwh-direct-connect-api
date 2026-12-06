@@ -12,6 +12,7 @@ differs. They are **not** forks of each other.
 | Repo | `david2069/franklinwh-direct-connect-api` | `github.com/voidstarr/franklinwh_local` |
 | PyPI | `franklinwh-direct-connect-api` | — (source only) |
 | License | MIT | MIT |
+| Maintenance | **14 GitHub releases** in 37 days (v0.5.1, 2026-10-31 → v0.10.5, 2026-12-06), each checked from PyPI; 17 version tags since v0.3.0 (2026-10-03) | one commit (`43d8e26`, 2026-04-24); no releases; unchanged since |
 | Focus | full data layer + control + tooling + emulator | transport + command table |
 | Client methods | 58 public methods | 14 public methods (8 queries, 1 setter, plus transport calls) |
 | Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (4 are marked UNCONFIRMED: 1207, 1209, 1823, 1825) | 44-command table (names/opcodes) |
@@ -38,7 +39,7 @@ Four distributions on PyPI have confusingly similar names. **Only one is this pr
 | --- | --- | --- |
 | `franklinwh-direct-connect-api` | **this project** | the only name this library has ever been published under |
 | `franklinwh-local-api` | `hAr1x` | an async **Modbus TCP** client — a different protocol entirely |
-| `franklinwh-local` | not ours; owner unconfirmed | `0.1.0a0` only, described as a direct-TCP client |
+| `franklinwh-local` | not ours; owner unconfirmed | `0.1.0a0` only, described as a direct-TCP client. voidstarr's `pyproject.toml` declares the same name and version (checked 2026-12-07), which suggests it is theirs; not confirmed |
 | `franklinwh` | third party | a general FranklinWH wrapper |
 
 Checked 2026-10-09 against the PyPI project scopes this account can publish to, which
