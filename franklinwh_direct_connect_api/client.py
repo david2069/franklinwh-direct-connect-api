@@ -151,10 +151,23 @@ class DirectConnectClient:
 
     @property
     def connects(self) -> int:
-        """Real TCP connects this client has made. 1 after a healthy held session has
+        """TCP connections this client has established (failed attempts are in
+        ``counters["connect_attempts"]``). 1 after a healthy held session has
         run for hours; climbing means the session is not being reused, which is the
         thing persistence exists to prevent and the only way to notice it."""
         return self.transport.connects
+
+    @property
+    def counters(self) -> dict[str, int]:
+        """Connection health since this client was made (#87): ``connect_attempts`` (TCP
+        attempts), ``connects`` (connections established), ``timeouts``, ``stale_frames``
+        (late replies discarded) and ``relogins``. On a healthy held session
+        ``connects`` stays at 1; a climbing ``connect_attempts`` or ``stale_frames`` is
+        the gateway, or the network, failing."""
+        t = self.transport
+        return {"connect_attempts": t.connect_attempts, "connects": t.connects,
+                "timeouts": t.timeouts, "stale_frames": t.stale_frames,
+                "relogins": t.relogins}
 
     @property
     def equip_no(self) -> str:

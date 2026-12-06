@@ -105,15 +105,19 @@ def test_failure_before_sending_still_retries_a_write():
     t = DirectConnectTransport("host", retries=1, retry_backoff=0)
     attempts = {"reconnect": 0, "send": 0}
 
+    class _Sock:
+        def close(self):
+            pass
+
     def reconnect():
         attempts["reconnect"] += 1
         if attempts["reconnect"] == 1:
             raise TransportError("refused")
-        t._sock = object()
+        t._sock = _Sock()
 
     def send(*a, **k):
         attempts["send"] += 1
-    t._reconnect = reconnect
+    t._connect_once = reconnect
     t.send_frame = send
     reply = protocol.Frame(1724, "E", {"opt": 1, "result": 0})
     t.recv_frame = lambda **k: reply

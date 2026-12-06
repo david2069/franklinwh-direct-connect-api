@@ -94,7 +94,20 @@ class Emulator:
                  seed: int | None = None, serial: str | None = None,
                  dynamic: bool = True, units: int = 1,
                  tz_offset_hours: float | None = None,
-                 extra: dict[int, Any] | None = None):
+                 extra: dict[int, Any] | None = None,
+                 fault: str | None = None, reply_delay: float = 0.0,
+                 delay_first: int = 0):
+        """Fault modes, for testing a client's failure handling (#87). They model a
+        failing gateway; they are not observations of the aGate.
+
+        ``fault="silent"`` accepts and reads, and never replies. ``fault="close"`` closes
+        each connection as soon as it is accepted. ``reply_delay`` holds back the replies
+        to the first ``delay_first`` requests (counted across connections) by that many
+        seconds, so a client can time out and receive the reply late. ``accepts`` and
+        ``frames_received`` count what arrived.
+        """
+        if fault not in (None, "silent", "close"):
+            raise ValueError(f"unknown fault {fault!r}")
         if port == self.RESERVED_PORT:
             raise ValueError(
                 f"TCP {self.RESERVED_PORT} is a reserved port and not available for use. "
@@ -125,6 +138,12 @@ class Emulator:
         # for a cmdType it does not implement (or for the wrong payload shape).
         # Used to exercise payload-sensitive reads; see franklinwh_direct_connect_api.probe.
         self.extra = dict(extra or {})
+        self.fault = fault
+        self.reply_delay = float(reply_delay)
+        self.delay_first = int(delay_first)
+        self.accepts = 0
+        self.frames_received = 0
+        self._count_lock = threading.Lock()
         self._sock: socket.socket | None = None
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
@@ -210,7 +229,21 @@ class Emulator:
         return protocol.encode_frame(resp_cmd, self.equip_no, data, snno=fr.snno)
 
     # -- serving -------------------------------------------------------------
+    def _send_later(self, conn: socket.socket, reply: bytes, delay: float) -> None:
+        def go():
+            time.sleep(delay)
+            try:
+                conn.sendall(reply)
+            except OSError:
+                pass
+        threading.Thread(target=go, daemon=True).start()
+
     def _handle(self, conn: socket.socket) -> None:
+        with self._count_lock:
+            self.accepts += 1
+        if self.fault == "close":
+            conn.close()
+            return
         stream = protocol.FrameStream()
         with conn:
             while not self._stop.is_set():
@@ -221,12 +254,21 @@ class Emulator:
                 if not chunk:
                     return
                 for fr in stream.feed(chunk):
+                    with self._count_lock:
+                        self.frames_received += 1
+                        n = self.frames_received
+                    if self.fault == "silent":
+                        continue
                     reply = self._reply_to(fr)
-                    if reply:
-                        try:
-                            conn.sendall(reply)
-                        except OSError:
-                            return
+                    if not reply:
+                        continue
+                    if self.reply_delay and n <= self.delay_first:
+                        self._send_later(conn, reply, self.reply_delay)
+                        continue
+                    try:
+                        conn.sendall(reply)
+                    except OSError:
+                        return
 
     def start(self) -> "Emulator":
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

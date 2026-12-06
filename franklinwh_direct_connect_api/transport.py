@@ -112,7 +112,8 @@ class DirectConnectTransport:
 
     def __init__(self, host: str, port: int = DEFAULT_PORT, *,
                  timeout: float = DEFAULT_TIMEOUT, retries: int = DEFAULT_RETRIES,
-                 retry_backoff: float = 0.5, wire_log: Any | None = None):
+                 retry_backoff: float = 0.5, wire_log: Any | None = None,
+                 connect_timeout: float | None = None):
         #: Optional ``WireLog``. Hooked at the frame level rather than at ``request``
         #: so it captures the 1101/1102 login too -- which is the one exchange a caller
         #: never makes explicitly and the one most often needed in a bug report.
@@ -123,6 +124,8 @@ class DirectConnectTransport:
         self.host = host
         self.port = port
         self.timeout = timeout
+        #: Seconds to wait for a TCP connect. Defaults to ``timeout`` (#87).
+        self.connect_timeout = timeout if connect_timeout is None else connect_timeout
         self.retries = retries
         self.retry_backoff = retry_backoff
         self._sock: socket.socket | None = None
@@ -136,53 +139,94 @@ class DirectConnectTransport:
         #: can be HELD and shared. The hazard is interleaving, not either half alone:
         #: two concurrent callers on one socket would mis-pair responses through the
         #: shared frame stream, `_pending` and `_snno`. Re-entrant because `request`
-        #: re-enters via `_reconnect` -> `_do_login`.
+        #: re-enters via `_ensure_connected` -> `_do_login`.
         #:
         #: Serialising is correct rather than a limitation: the device is the scarce
         #: resource, so queueing two callers on one socket is the right answer and
         #: opening a second socket to avoid queueing is the failure mode.
         self._lock = threading.RLock()
-        #: How many real TCP connects this transport has made. Without it, "the
-        #: session is being reused" is unverifiable.
+        #: TCP connections established. Without it, "the session is being reused" is
+        #: unverifiable. Before #87 this counted ``connect()`` calls, which undercounted
+        #: when a call retried.
         self.connects = 0
+        #: TCP connect attempts, successful or not (#87).
+        self.connect_attempts = 0
+        #: Waits for a reply that ran out of time.
+        self.timeouts = 0
+        #: Replies discarded because their ``snno`` was not the request's: late answers
+        #: to an earlier request on the same socket.
+        self.stale_frames = 0
+        #: Automatic re-logins after a reconnect.
+        self.relogins = 0
+        #: The snno of the request now awaiting a reply, or None.
+        self._want_snno: int | None = None
 
     # -- connection lifecycle ------------------------------------------------
-    def connect(self) -> None:
-        if self._sock is not None:
-            return
+    def _connect_once(self) -> None:
+        """One TCP connect attempt. No retries: callers own the retry policy (#87)."""
+        self.connect_attempts += 1
+        try:
+            sock = socket.create_connection((self.host, self.port), self.connect_timeout)
+        except OSError as e:
+            raise TransportError(f"could not connect to {self.host}:{self.port}: {e}") from e
+        sock.settimeout(self.timeout)
+        self._sock = sock
         self.connects += 1
-        last: Exception | None = None
-        for attempt in range(self.retries + 1):
-            try:
-                self._sock = socket.create_connection((self.host, self.port), self.timeout)
-                self._sock.settimeout(self.timeout)
-                return
-            except OSError as e:
-                last = e
-                if attempt < self.retries:
-                    _log.warning("connect to %s:%s failed (%s); retry %d/%d",
-                                 self.host, self.port, e, attempt + 1, self.retries)
-                    time.sleep(self.retry_backoff * (attempt + 1))
-        raise TransportError(
-            f"could not connect to {self.host}:{self.port} after "
-            f"{self.retries + 1} attempt(s): {last}"
-        ) from last
 
-    def _reconnect(self) -> None:
-        """Drop the socket, reset framing state, reconnect (+ re-login if needed)."""
-        self.close()
-        self._stream = protocol.FrameStream()
-        self._pending = []
-        self.connect()
-        if self._logged_in:
-            self._do_login()
+    def connect(self) -> None:
+        """Open the socket if it is not open, with up to ``retries`` further attempts.
+
+        Requests and logins do not call this: they make one attempt per pass, so retries
+        never nest (#87).
+        """
+        with self._lock:
+            if self._sock is not None:
+                return
+            last: Exception | None = None
+            for attempt in range(self.retries + 1):
+                try:
+                    self._connect_once()
+                    return
+                except TransportError as e:
+                    last = e
+                    if attempt < self.retries:
+                        _log.warning("connect to %s:%s failed (%s); retry %d/%d",
+                                     self.host, self.port, e.__cause__, attempt + 1,
+                                     self.retries)
+                        time.sleep(self.retry_backoff * (attempt + 1))
+            raise TransportError(
+                f"could not connect to {self.host}:{self.port} after "
+                f"{self.retries + 1} attempt(s): {last.__cause__ if last else None}"
+            ) from last
+
+    def _drop(self) -> None:
+        """Close the socket and forget everything buffered on it.
+
+        Called after any failure, the last attempt included, so a reply that arrives late
+        can never be read as the answer to a later request, and a dead socket is never
+        used again (#87).
+        """
+        with self._lock:
+            sock, self._sock = self._sock, None
+            self._stream = protocol.FrameStream()
+            self._pending = []
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+
+    def _ensure_connected(self) -> None:
+        """One connect attempt if the socket is closed, then re-login if the session had
+        one."""
+        if self._sock is None:
+            self._connect_once()
+            if self._logged_in:
+                self.relogins += 1
+                self._do_login()
 
     def close(self) -> None:
-        if self._sock is not None:
-            try:
-                self._sock.close()
-            finally:
-                self._sock = None
+        self._drop()
 
     def __enter__(self) -> "DirectConnectTransport":
         self.connect()
@@ -233,33 +277,64 @@ class DirectConnectTransport:
                               equip_no=fr.equip_no, elapsed_ms=elapsed)
         return fr
 
-    @staticmethod
-    def _matches(fr: Frame, want_cmd: int | None) -> bool:
+    def _matches(self, fr: Frame, want_cmd: int | None) -> bool:
         """A frame satisfies a wait if it is the wanted response, any frame (when
         ``want_cmd`` is None), or the aGate's generic ``9999`` error response (which
-        terminates the wait for an unsupported/rejected cmdType)."""
-        return want_cmd is None or fr.cmd_type == want_cmd or fr.cmd_type == ERROR_CMD
+        terminates the wait for an unsupported/rejected cmdType).
+
+        When a request is waiting, the wanted response must also carry that request's
+        ``snno``. The aGate echoes it (V12R02B65D00, measured 2026-12-06, and two app
+        captures; #87). One with another ``snno`` is a late answer to an earlier request:
+        it is counted and dropped, never returned. ``9999`` is not checked, because
+        whether it echoes ``snno`` is not recorded."""
+        if want_cmd is None or fr.cmd_type == ERROR_CMD:
+            return True
+        if fr.cmd_type != want_cmd:
+            return False
+        if self._want_snno is not None and fr.snno != self._want_snno:
+            self.stale_frames += 1
+            _log.warning("discarded a stale %s reply (snno %s, awaiting %s)",
+                         fr.cmd_type, fr.snno, self._want_snno)
+            return False
+        return True
 
     def recv_frame(self, *, want_cmd: int | None = None) -> Frame:
         """
         Read the next frame (optionally the next matching ``want_cmd``).
         Buffers any non-matching frames for later reads.
         """
-        if self._sock is None:
+        sock = self._sock
+        if sock is None:
             raise TransportError("not connected")
-        # serve from buffer first
-        for i, fr in enumerate(self._pending):
-            if self._matches(fr, want_cmd):
-                return self._log_rx(self._pending.pop(i))
-        deadline = time.time() + self.timeout
-        while time.time() < deadline:
-            chunk = self._sock.recv(8192)
+        # serve from buffer first; stale replies are dropped from it, not kept
+        keep: list[Frame] = []
+        found: Frame | None = None
+        for fr in self._pending:
+            if found is None and self._matches(fr, want_cmd):
+                found = fr
+            elif want_cmd is None or fr.cmd_type != want_cmd:
+                keep.append(fr)
+        self._pending = keep
+        if found is not None:
+            return self._log_rx(found)
+        deadline = time.monotonic() + self.timeout
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            sock.settimeout(remaining)
+            try:
+                chunk = sock.recv(8192)
+            except (socket.timeout, TimeoutError):
+                break
             if not chunk:
                 raise TransportError("connection closed by peer")
             for fr in self._stream.feed(chunk):
                 if self._matches(fr, want_cmd):
                     return self._log_rx(fr)
-                self._pending.append(fr)
+                if want_cmd is None or fr.cmd_type != want_cmd:
+                    self._pending.append(fr)
+        self.timeouts += 1
         if self.wire_log is not None:
             # A timeout is the single most useful thing a wire log can record: the
             # request is already in the file, so the gap is visible rather than implied.
@@ -302,34 +377,38 @@ class DirectConnectTransport:
             raise GatewayRejected(cmd_type, fr.data_area)
         return fr
 
+    def _await(self, want: int | None, snno: int) -> Frame:
+        """Wait for the reply to the request sent with ``snno``."""
+        self._want_snno = snno if want is not None else None
+        try:
+            return self.recv_frame(want_cmd=want)
+        finally:
+            self._want_snno = None
+
     def _request_locked(self, cmd_type: int, equip_no: str, data_area: Any,
                         want: int | None, resend: bool = True) -> Frame:
+        """Up to ``retries + 1`` passes, each with at most one TCP connect attempt (#87).
+
+        Any failure drops the socket and its buffer before the next pass or the raise, so
+        a late reply cannot reach a later request and a dead socket is not reused.
+        """
         last: Exception | None = None
         for attempt in range(self.retries + 1):
             sent = False
             try:
-                if self._sock is None:
-                    self._reconnect()
+                self._ensure_connected()
                 sent = True     # from here on, part or all of the frame may be on the wire
-                self.send_frame(cmd_type, equip_no, data_area)
-                return self.recv_frame(want_cmd=want)
+                snno = self.send_frame(cmd_type, equip_no, data_area)
+                return self._await(want, snno)
             except (TransportError, TimeoutError, OSError) as e:
                 last = e
+                self._drop()
                 if sent and not resend:
-                    _log.warning("write %s sent, no reply (%s); reconnecting, NOT resending",
-                                 cmd_type, e)
-                    try:
-                        self._reconnect()
-                    except (TransportError, TimeoutError, OSError) as re:
-                        _log.warning("reconnect after unconfirmed write failed: %s", re)
+                    _log.warning("write %s sent, no reply (%s); NOT resending", cmd_type, e)
                     raise WriteUnconfirmed(cmd_type, e) from e
                 if attempt < self.retries:
-                    _log.warning("request %s failed (%s); reconnecting (attempt %d/%d)",
+                    _log.warning("request %s failed (%s); retrying (attempt %d/%d)",
                                  cmd_type, e, attempt + 1, self.retries)
-                    try:
-                        self._reconnect()
-                    except (TransportError, TimeoutError, OSError) as re:
-                        last = re
                     time.sleep(self.retry_backoff * (attempt + 1))
         raise last if last is not None else TransportError("request failed")
 
@@ -378,28 +457,26 @@ class DirectConnectTransport:
         for attempt in range(self.retries + 1):
             try:
                 if self._sock is None:
-                    self.connect()
+                    self._connect_once()
                 resp = self._do_login()
                 self._logged_in = True
                 return resp
             except (TransportError, TimeoutError, OSError) as e:
                 last = e
+                self._drop()            # the last attempt too: no socket left open (#87)
                 if attempt < self.retries:
                     _log.warning("login failed (%s); reconnecting (attempt %d/%d)",
                                  e, attempt + 1, self.retries)
-                    self.close()
-                    self._stream = protocol.FrameStream()
-                    self._pending = []
                     time.sleep(self.retry_backoff * (attempt + 1))
         raise last if last is not None else TransportError("login failed")
 
     def _do_login(self) -> Frame:
-        self.send_frame(
+        sent = self.send_frame(
             1101, LOGIN_EQUIP,
             LOGIN_DATA_AREA if self._login_data_area is None else self._login_data_area,
             seed=protocol.SEED_LOGIN,
         )
-        resp = self.recv_frame(want_cmd=1102)
+        resp = self._await(1102, sent)
         if isinstance(resp.data_area, dict):
             self.equip_no = resp.data_area.get("IBG_SN") or resp.equip_no
         return resp
