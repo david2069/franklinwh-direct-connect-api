@@ -624,19 +624,24 @@ class DirectConnectClient:
     # -- writes (control) ----------------------------------------------------
     # Verified on aGate X over LAN TCP/9000 (2026-06-19). See catalog.WRITES.
 
-    def _resolve_mode_id(self, mode: int | str) -> int:
+    def resolve_mode_id(self, mode: int | str) -> int:
         """Accept a programme id (int / digit-string), a full mode name, or a
-        short alias and return the id.
+        short alias and return the id :meth:`set_mode` would write (#16).
+
+        Public so a caller can know the target id before writing, for example to poll
+        ``mode_list()["current_id"]`` until it matches. A name or alias costs one 1725
+        read; a digit string costs nothing.
 
         Resolution order:
 
         1. Raw integer / digit string → used directly as the programme id.
         2. Exact mode name match (case-insensitive).
-        3. ``scheduling_type`` lookup — the preferred alias path. ``scheduling_type``
-           equals the cloud ``workMode`` (TOU=1 / Self=2 / Backup=3) and is a stable
-           integer on every 1726 entry, independent of site-specific tariff names like
-           ``'Ausgrid EA11 TOU'``. This is why ``tou`` / ``self`` / ``backup`` aliases
-           work reliably across all sites.
+        3. ``scheduling_type`` lookup — the preferred alias path. On the reference
+           aGate it reads TOU=1 / Self=2 / Backup=3, the same numbers as the cloud's
+           ``workMode`` for those three, and is independent of site-specific tariff
+           names like ``'Ausgrid EA11 TOU'``. It is **not** ``workMode`` in general:
+           Smart Energy Dispatch reads ``scheduling_type`` 5 locally and ``workMode`` 7
+           in the cloud (measured 2026-12-03/04, V12R02B65D00, #77).
         4. Substring fallback (legacy) — for callers who pass a raw tariff name such as
            ``'Ausgrid EA11 TOU'`` that contains the alias as a substring.
 
@@ -685,8 +690,19 @@ class DirectConnectClient:
           local tariff name.
         - An exact mode name: ``"Self-Consumption"``, ``"Ausgrid EA11 TOU"``, etc.
         - A site-specific programme id (int or digit string): ``85232``, ``29287``.
+
+        Returns the 1728 reply plus ``requested_id``, the programme id that was written
+        (#16). The switch is confirmed when ``mode_list()["current_id"]`` equals it; that
+        also holds when the mode was already active, where "current_id changed" would not.
+        An accepted write is not a confirmed switch.
         """
-        return self.call(Cmd.MODE_PAGE, {"opt": 3, "current_id": self._resolve_mode_id(mode)})
+        target = self.resolve_mode_id(mode)
+        reply = dict(self.call(Cmd.MODE_PAGE, {"opt": 3, "current_id": target}))
+        reply["requested_id"] = target
+        return reply
+
+    #: Kept for callers of the old private name; use :meth:`resolve_mode_id`.
+    _resolve_mode_id = resolve_mode_id
 
     def set_offgrid(self, on: bool, soc: int = 5) -> dict[str, Any]:
         """Go off-grid (``on=True``) or reconnect (``on=False``); ``soc`` = floor
