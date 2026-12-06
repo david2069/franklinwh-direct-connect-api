@@ -209,7 +209,7 @@ to the Bridge session on 2026-11-27 as its own items.
 
 ## DEF-TRANSPORT-RETRY-NESTING — stale replies, nested retries and leftover sockets on connection failure
 
-**Severity:** S2 · **Status:** FIX ON BRANCH `fix/transport-retry` · **Filed:** 2026-12-06 · **Area:** transport · **Issue:** #87
+**Severity:** S2 · **Status:** RELEASED in 0.10.1 (2026-12-06; PRs #89, #90) · **Filed:** 2026-12-06 · **Area:** transport · **Issue:** #87
 
 A late reply to a timed-out read was returned to the next request for the same command,
 because replies were paired by command only. One read made up to 15 TCP attempts while the
