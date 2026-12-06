@@ -10,8 +10,9 @@ differs. They are **not** forks of each other.
 | | **`franklinwh-direct-connect`** (this repo) | **`voidstarr/franklinwh_local`** |
 | --- | --- | --- |
 | Repo | `david2069/franklinwh-direct-connect-api` | `github.com/voidstarr/franklinwh_local` |
-| PyPI | `franklinwh-direct-connect-api` | — (source only) |
+| PyPI | `franklinwh-direct-connect-api`: 17 versions since 2026-10-03, latest 0.10.5 | none of its own: the README installs from source (`pip install -e .`), and its issue #1 "Distribute on pypi?" (2026-04-27) is open with no reply |
 | License | MIT | MIT |
+| GitHub (2026-12-07) | 95 commits on `main`, 81 merged PRs, 11 closed issues; 1 star, 1 fork | 1 commit, 0 PRs, 1 open issue; 2 stars, 1 fork |
 | Maintenance | **14 GitHub releases** in 37 days (v0.5.1, 2026-10-31 → v0.10.5, 2026-12-06), each checked from PyPI; 17 version tags since v0.3.0 (2026-10-03) | one commit (`43d8e26`, 2026-04-24); no releases; unchanged since |
 | Focus | full data layer + control + tooling + emulator | transport + command table |
 | Client methods | 58 public methods | 14 public methods (8 queries, 1 setter, plus transport calls) |
@@ -39,7 +40,7 @@ Four distributions on PyPI have confusingly similar names. **Only one is this pr
 | --- | --- | --- |
 | `franklinwh-direct-connect-api` | **this project** | the only name this library has ever been published under |
 | `franklinwh-local-api` | `hAr1x` | an async **Modbus TCP** client — a different protocol entirely |
-| `franklinwh-local` | not ours; owner unconfirmed | `0.1.0a0` only, described as a direct-TCP client. voidstarr's `pyproject.toml` declares the same name and version (checked 2026-12-07), which suggests it is theirs; not confirmed |
+| `franklinwh-local` | not ours; owner unconfirmed | `0.1.0a0` only, described as a direct-TCP client. voidstarr's `pyproject.toml` declares the same name and version (checked 2026-12-07), but PyPI shows no author or project links, it was uploaded 2026-06-12, and voidstarr's own README installs from source only. Who published it is not established |
 | `franklinwh` | third party | a general FranklinWH wrapper |
 
 Checked 2026-10-09 against the PyPI project scopes this account can publish to, which
