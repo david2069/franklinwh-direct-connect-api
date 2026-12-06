@@ -32,7 +32,7 @@ answers is still not established; the emulator models only the missing reply.
 
 ### FEAT-SET-MODE-RESOLVED-ID — `set_mode()` should return the mode id it resolved
 
-**Severity:** S3 · **Status:** DONE on `feat/set-mode-resolved-id` (2026-12-06): `set_mode()` returns `requested_id`; `resolve_mode_id()` is public · **Filed:** 2026-10-21 · **Area:** client · **Issue:** #16 · **Related:** Bridge #258 (open)
+**Severity:** S3 · **Status:** RELEASED in 0.10.3 (2026-12-06; PR #94): `set_mode()` returns `requested_id`; `resolve_mode_id()` is public · **Filed:** 2026-10-21 · **Area:** client · **Issue:** #16 · **Related:** Bridge #258 (open)
 
 Still true: `set_mode()` returns only the 1727 reply (`client.py`, `set_mode`), and the id it
 resolves via the private `_resolve_mode_id()` is not returned. The Bridge wants it so it can
@@ -40,7 +40,7 @@ confirm the switch by polling `mode_list()["current_id"]`.
 
 ### DEF-TRANSPORT-UNVALIDATED-PAYLOAD — an error frame or empty envelope can reach a caller as data
 
-**Severity:** S3 · **Status:** PART 1 RELEASED in 0.9.0 (a `9999` frame raises `GatewayRejected`). PART 2 FIXED on `fix/empty-reply` (2026-12-06): an envelope-only `result:0` reply to a read of a recorded command is retried, then raises `EmptyReply`. Not re-checked live; the owner chose a defensive fix over a load test on the aGate (#73) · **Filed:** 2026-09-12 · **Area:** transport · **Issue:** #1
+**Severity:** S3 · **Status:** PART 1 RELEASED in 0.9.0 (a `9999` frame raises `GatewayRejected`). PART 2 RELEASED in 0.10.2 (2026-12-06; PR #92): an envelope-only `result:0` reply to a read of a recorded command is retried, then raises `EmptyReply`. Not re-checked live; the owner chose a defensive fix over a load test on the aGate (#73) · **Filed:** 2026-09-12 · **Area:** transport · **Issue:** #1
 
 `_matches()` still admits the generic `9999` error frame as a response (`transport.py`,
 `_matches`). Whether callers now reject it, and the empty-envelope case observed live, has not
