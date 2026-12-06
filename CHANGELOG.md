@@ -35,6 +35,12 @@ uses [Semantic Versioning](https://semver.org/).
 - **`DirectConnectClient.counters`**: connect attempts, connections, timeouts, stale replies
   discarded, and re-logins (#87).
 - **`connect_timeout`** on `DirectConnectTransport`, defaulting to `timeout` (#87).
+- **`on_event`**, an optional callback on the client and transport, called as
+  `on_event(name, transport)` for each socket opened (`connect`) and actually closed
+  (`close`), and for `connect_failed`, `relogin`, `timeout` and `stale_frame`. It lets a
+  caller attribute each socket to the part that asked for it, including the reconnects and
+  drops that happen inside a request (#87; asked for by the DC Bridge's connection
+  monitor).
 - **Emulator fault modes** for testing failure handling: `fault="silent"`, `fault="close"`,
   and a delayed reply (`reply_delay`, `delay_first`), with `accepts` and `frames_received`
   counters (#87).

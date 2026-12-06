@@ -172,3 +172,29 @@ def test_happy_path_is_one_connection_one_login(emus):
                           "stale_frames": 0, "relogins": 0}
     assert emu.accepts == 1
     c.close()
+
+
+# -- on_event hook: every socket opened is reported closed ------------------------------
+def test_on_event_pairs_every_connect_with_a_close_through_failures(emus):
+    events = []
+    emu = emus(reply_delay=T * 1.6, delay_first=0)     # nothing delayed yet
+    c = DirectConnectClient("127.0.0.1", emu.port, timeout=T, retries=1,
+                            on_event=lambda name, t: events.append(name))
+    c.ensure_session()          # login is answered at once
+    emu.delay_first = emu.frames_received + 1        # delay the next request's reply
+    c.power_flow()              # first pass times out, the retry reconnects and re-logs in
+    c.close()
+    assert events.count("connect") == events.count("close") == c.connects == 2
+    assert "timeout" in events and "relogin" in events
+
+
+def test_on_event_reports_failed_connects_and_survives_a_raising_hook():
+    seen = []
+
+    def hook(name, t):
+        seen.append(name)
+        raise RuntimeError("hook bug")
+    t = _transport(_closed_port(), retries=1, on_event=hook)
+    with pytest.raises(TransportError):
+        t.request(1301, "X", {"opt": 0})
+    assert seen == ["connect_failed", "connect_failed"]

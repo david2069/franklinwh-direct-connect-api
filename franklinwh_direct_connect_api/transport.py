@@ -22,7 +22,7 @@ import logging
 import socket
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 from . import protocol
 from .protocol import Frame
@@ -44,6 +44,12 @@ LOGIN_EQUIP = "00000000"
 #:
 #: The reply is still NOT validated against ``result`` -- see ``_login_locked`` for why.
 LOGIN_DATA_AREA = {"opt": 0, "minProtocolVer": "V1.00.00"}
+
+
+#: Names passed to ``on_event``: a TCP connection established or a connect attempt that
+#: failed, a socket actually closed (by ``close()`` or after a failure), a re-login after a
+#: reconnect, a wait that timed out, and a stale reply discarded.
+EVENTS = ("connect", "connect_failed", "close", "relogin", "timeout", "stale_frame")
 
 
 class TransportError(RuntimeError):
@@ -113,7 +119,8 @@ class DirectConnectTransport:
     def __init__(self, host: str, port: int = DEFAULT_PORT, *,
                  timeout: float = DEFAULT_TIMEOUT, retries: int = DEFAULT_RETRIES,
                  retry_backoff: float = 0.5, wire_log: Any | None = None,
-                 connect_timeout: float | None = None):
+                 connect_timeout: float | None = None,
+                 on_event: Callable[[str, "DirectConnectTransport"], None] | None = None):
         #: Optional ``WireLog``. Hooked at the frame level rather than at ``request``
         #: so it captures the 1101/1102 login too -- which is the one exchange a caller
         #: never makes explicitly and the one most often needed in a bug report.
@@ -160,18 +167,34 @@ class DirectConnectTransport:
         self.relogins = 0
         #: The snno of the request now awaiting a reply, or None.
         self._want_snno: int | None = None
+        #: Optional ``on_event(name, transport)`` callback (#87), so a caller can attribute
+        #: each socket to whoever asked for it. ``name`` is one of :data:`EVENTS`. It is
+        #: called on the requesting thread with the transport's lock held, so keep it
+        #: quick. An exception from it is logged and swallowed.
+        self.on_event = on_event
 
     # -- connection lifecycle ------------------------------------------------
+    def _emit(self, name: str) -> None:
+        cb = self.on_event
+        if cb is None:
+            return
+        try:
+            cb(name, self)
+        except Exception:                       # noqa: BLE001 - a hook must not break I/O
+            _log.exception("on_event(%r) raised; ignored", name)
+
     def _connect_once(self) -> None:
         """One TCP connect attempt. No retries: callers own the retry policy (#87)."""
         self.connect_attempts += 1
         try:
             sock = socket.create_connection((self.host, self.port), self.connect_timeout)
         except OSError as e:
+            self._emit("connect_failed")
             raise TransportError(f"could not connect to {self.host}:{self.port}: {e}") from e
         sock.settimeout(self.timeout)
         self._sock = sock
         self.connects += 1
+        self._emit("connect")
 
     def connect(self) -> None:
         """Open the socket if it is not open, with up to ``retries`` further attempts.
@@ -215,6 +238,7 @@ class DirectConnectTransport:
                     sock.close()
                 except OSError:
                     pass
+                self._emit("close")
 
     def _ensure_connected(self) -> None:
         """One connect attempt if the socket is closed, then re-login if the session had
@@ -223,6 +247,7 @@ class DirectConnectTransport:
             self._connect_once()
             if self._logged_in:
                 self.relogins += 1
+                self._emit("relogin")
                 self._do_login()
 
     def close(self) -> None:
@@ -293,6 +318,7 @@ class DirectConnectTransport:
             return False
         if self._want_snno is not None and fr.snno != self._want_snno:
             self.stale_frames += 1
+            self._emit("stale_frame")
             _log.warning("discarded a stale %s reply (snno %s, awaiting %s)",
                          fr.cmd_type, fr.snno, self._want_snno)
             return False
@@ -335,6 +361,7 @@ class DirectConnectTransport:
                 if want_cmd is None or fr.cmd_type != want_cmd:
                     self._pending.append(fr)
         self.timeouts += 1
+        self._emit("timeout")
         if self.wire_log is not None:
             # A timeout is the single most useful thing a wire log can record: the
             # request is already in the file, so the gap is visible rather than implied.
