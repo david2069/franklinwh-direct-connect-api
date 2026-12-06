@@ -6,6 +6,15 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`mode_list()` no longer times out when the aGate answers with an old sequence number**
+  (#98, a regression in 0.10.1). On V12R02B65D00 the aGate sometimes answers a 1725 read
+  with a 1726 that carries an *earlier* request's `snno`, and the matching reply never
+  comes. Since 0.10.1 that reply was discarded, so `mode_list()`, and `set_mode()` with a
+  name, could raise `TimeoutError`. 1726 replies are paired by command alone again, as in
+  0.10.0. Every other reply still has to carry its request's `snno`.
+
 ## [0.10.3] — 2026-12-06
 
 ### Added

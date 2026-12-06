@@ -96,7 +96,7 @@ class Emulator:
                  tz_offset_hours: float | None = None,
                  extra: dict[int, Any] | None = None,
                  fault: str | None = None, reply_delay: float = 0.0,
-                 delay_first: int = 0):
+                 delay_first: int = 0, stale_snno: dict[int, int] | None = None):
         """Fault modes, for testing a client's failure handling (#87). They model a
         failing gateway; they are not observations of the aGate.
 
@@ -104,7 +104,9 @@ class Emulator:
         each connection as soon as it is accepted. ``reply_delay`` holds back the replies
         to the first ``delay_first`` requests (counted across connections) by that many
         seconds, so a client can time out and receive the reply late. ``accepts`` and
-        ``frames_received`` count what arrived.
+        ``frames_received`` count what arrived. ``stale_snno`` maps a request cmdType to
+        an ``snno`` its replies carry instead of the request's, as the aGate did for some
+        1725 reads on V12R02B65D00 (2026-12-06, #98).
         """
         if fault not in (None, "silent", "close"):
             raise ValueError(f"unknown fault {fault!r}")
@@ -141,6 +143,7 @@ class Emulator:
         self.fault = fault
         self.reply_delay = float(reply_delay)
         self.delay_first = int(delay_first)
+        self.stale_snno = dict(stale_snno or {})
         self.accepts = 0
         self.frames_received = 0
         self._count_lock = threading.Lock()
@@ -211,7 +214,7 @@ class Emulator:
             if reply is None:
                 return None
             return protocol.encode_frame(fr.cmd_type + 1, self.equip_no, reply,
-                                         snno=fr.snno)
+                                         snno=self.stale_snno.get(fr.cmd_type, fr.snno))
         resp_cmd = catalog.response_for(fr.cmd_type)
         if resp_cmd is None:
             return None
@@ -226,7 +229,8 @@ class Emulator:
                 data = _FALLBACK[resp_cmd]
             else:
                 data = {"opt": 0, "result": 0}
-        return protocol.encode_frame(resp_cmd, self.equip_no, data, snno=fr.snno)
+        return protocol.encode_frame(resp_cmd, self.equip_no, data,
+                                     snno=self.stale_snno.get(fr.cmd_type, fr.snno))
 
     # -- serving -------------------------------------------------------------
     def _send_later(self, conn: socket.socket, reply: bytes, delay: float) -> None:
