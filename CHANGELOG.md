@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.5] — 2026-12-07
+
 ### Fixed
 
 - **Requests no longer time out because the aGate stamps a reply with another request's
