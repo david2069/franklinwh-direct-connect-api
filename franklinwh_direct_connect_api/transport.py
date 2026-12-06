@@ -74,11 +74,15 @@ class WriteUnconfirmed(TransportError):
             f"Whether it was applied is unknown: read it back.")
 
 
-#: Reply cmdTypes whose ``snno`` the aGate does not always echo, so it is not checked (#98).
-#: On V12R02B65D00 (2026-12-06) a 1725 read was sometimes answered by a 1726 carrying an
-#: EARLIER 1725 request's snno, and its own reply never came. These replies are paired by
-#: cmdType alone, as before 0.10.1.
-SNNO_UNCHECKED = frozenset({1726})
+#: Reply cmdTypes whose ``snno`` must equal the request's (#87, #98). Only these: the aGate
+#: echoed ``snno`` on them every time it was measured (V12R02B65D00, 2026-12-06: 1102 on
+#: every login, 1302 on 10/10 reads plus earlier runs). On other replies it does not
+#: reliably echo it: on the same day 1118 (2/10), 1114, 1726, 1410, 1834 and 1202 came
+#: back carrying another request's ``snno``, some never sent on that connection, and the
+#: request's own reply never arrived. Everything else is paired by cmdType alone, as in
+#: 0.10.0; dropping the socket after any failure (0.10.1) keeps a late reply from reaching
+#: a later request on the same connection.
+SNNO_CHECKED = frozenset({1102, 1302})
 
 #: The status fields every reply carries. A read reply with nothing else carries no data.
 ENVELOPE_KEYS = frozenset({"opt", "result", "reason"})
@@ -333,17 +337,16 @@ class DirectConnectTransport:
         ``want_cmd`` is None), or the aGate's generic ``9999`` error response (which
         terminates the wait for an unsupported/rejected cmdType).
 
-        When a request is waiting, the wanted response must also carry that request's
-        ``snno``. The aGate echoes it (V12R02B65D00, measured 2026-12-06, and two app
-        captures; #87). One with another ``snno`` is a late answer to an earlier request:
-        it is counted and dropped, never returned. ``9999`` is not checked, because
-        whether it echoes ``snno`` is not recorded."""
+        For the replies in :data:`SNNO_CHECKED` the wanted response must also carry the
+        waiting request's ``snno``; one with another ``snno`` is counted and dropped, never
+        returned. Other replies are paired by cmdType alone, because the aGate does not
+        reliably echo ``snno`` on them (#98). ``9999`` is never checked."""
         if want_cmd is None or fr.cmd_type == ERROR_CMD:
             return True
         if fr.cmd_type != want_cmd:
             return False
         if (self._want_snno is not None and fr.snno != self._want_snno
-                and fr.cmd_type not in SNNO_UNCHECKED):
+                and fr.cmd_type in SNNO_CHECKED):
             self.stale_frames += 1
             self._emit("stale_frame")
             _log.warning("discarded a stale %s reply (snno %s, awaiting %s)",

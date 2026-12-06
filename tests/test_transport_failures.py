@@ -266,3 +266,23 @@ def test_other_replies_still_need_their_own_snno(emus):
     with pytest.raises((TimeoutError, TransportError)):
         t.request(1301, "X", {"opt": 0})
     assert t.stale_frames == 1
+
+
+def test_only_login_and_power_flow_replies_are_snno_checked(emus):
+    from franklinwh_direct_connect_api.transport import SNNO_CHECKED
+    assert SNNO_CHECKED == {1102, 1302}
+    emu = emus(stale_snno={1117: 999, 1409: 999})   # as the aGate did on 2026-12-06
+    t = _transport(emu.port, retries=0)
+    assert t.request(1117, "X", {"opt": 0}).cmd_type == 1118
+    assert t.request(1409, "X", {"opt": 0}).cmd_type == 1410
+    assert t.stale_frames == 0
+    t.close()
+
+
+def test_emulator_serves_the_recorded_shape_for_an_unmodelled_read(emus):
+    emu = emus()
+    c = DirectConnectClient("127.0.0.1", emu.port, timeout=T, retries=0)
+    c.ensure_session()
+    gen = c.transport.request(1901, c.equip_no, {"opt": 0}).data_area
+    assert "genEn" in gen and gen["result"] == 0            # not an empty envelope
+    c.close()

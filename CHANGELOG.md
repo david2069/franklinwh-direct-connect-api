@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Requests no longer time out because the aGate stamps a reply with another request's
+  sequence number** (#98). Since 0.10.1 every reply had to carry its request's `snno`. On
+  V12R02B65D00 the aGate does not reliably echo it on many replies: 1118, 1114, 1726, 1410,
+  1834 and 1202 were all seen carrying another request's number, while the request's own
+  reply never came. Each cost a 20-second wait and a reconnect. Now only the login (1102)
+  and power-flow (1302) replies are checked, the two that echoed `snno` every time they
+  were measured. All other replies are paired by command, as in 0.10.0. This replaces
+  0.10.4's exemption for 1726 alone (`transport.SNNO_UNCHECKED` is now `SNNO_CHECKED`).
+- **The emulator no longer answers recorded reads it doesn't model with an empty
+  envelope.** Since 0.10.2 such a reply raised `EmptyReply`, so `generator()` failed against
+  the emulator. It now serves the recorded key set with neutral values (zeros, empty
+  strings and lists). The keys are observed; the values are a model. Codes that have never
+  been recorded still get the bare envelope.
+
 ## [0.10.4] — 2026-12-06
 
 ### Fixed
