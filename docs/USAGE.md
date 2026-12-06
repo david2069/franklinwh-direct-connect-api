@@ -274,7 +274,7 @@ franklinwh-direct-connect --host 10.100.1.1 network set-wifi --ssid <SSID>
 - **`set-wifi`** writes `1111` `opt:1` with the SSID and password. The aGate's own access
   point fields are echoed from the read. It is refused (exit 2, nothing sent) when nothing
   else could take over. For a new network (without `--use-stored`) it scans first, and also
-  refuses a target weaker than `--min-rssi` (default 30) or missing from the scan. `--allow-no-fallback` and `--allow-weak-signal` override those checks.
+  refuses a target weaker than `--min-rssi` (default 30) or missing from the scan. A password outside 8–63 characters (or a 64-digit hex key) is refused before anything is sent, because it can never join. `--allow-no-fallback` and `--allow-weak-signal` override those checks.
   **An accepted write is not a working link**: a wrong password is also accepted, which is
   why the command polls until the link is confirmed.
 - **Bands.** FranklinWH documents disagree on 5 GHz. The 4G Data Plan Operating Manual
@@ -325,7 +325,7 @@ Recorded on the reference aGate (V12R02B65D00), 2026-12-05 AEDT; the SSID is mas
 | Wi-Fi shows a signal but **link down** | Signal is not a link: on 2026-12-05 Wi-Fi read 62 % with no link while on 4G | Go by the active transport and the link, not the signal |
 | `awsStatus` 1113 and 1117 disagree | These self-report flags contradicted each other on this aGate (2026-12-03, 2026-12-05) | Ignore them. The active transport comes from `currentNetType` and the interface address |
 | `set-wifi` exit **2**, "No write was sent" | Preflight refused: nothing else could carry traffic if the write fails, or (new network) the target was weak or not in the scan | Fix the cause. `--allow-no-fallback` can strand the gateway; use it only on site |
-| `set-wifi` exit **3**, "Not confirmed" | The write was accepted but the link did not come up within `--verify-timeout` (default 180 s). A wrong password is also accepted. Not yet seen on hardware | Run `network status`. The write is not repeated automatically |
+| `set-wifi` exit **3**, "Not confirmed" | The write was accepted but the link did not come up within `--verify-timeout` (default 180 s). A wrong password is also accepted. Seen on hardware on 2026-12-06 (a deliberate wrong password): afterwards the aGate was on its stored network, which was unchanged | Run `network status`. The write is not repeated automatically |
 | Connection refused or no answer on port 9000 | The local API cannot reach the aGate, so nothing here can fix it. Over Direct Connect the aGate's event log (`1829`) held no entries on 2026-12-05, after three such outages logged by the DC Bridge | Use the FranklinWH app, or the franklinwh-cloud `network` command if the aGate is online through the cloud |
 
 From Python: `network_state(client)`, `scan_wifi(client)` and

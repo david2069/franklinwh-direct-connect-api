@@ -20,6 +20,15 @@ uses [Semantic Versioning](https://semver.org/).
   `workMode`.** It matches for TOU, Self-Consumption and Emergency Backup (1/2/3), but
   Smart Energy Dispatch reads 5 locally and 7 in the cloud (#77).
 
+### Fixed
+
+- **`set-wifi` and `switch_to_wifi()` refuse a password that can never join, before
+  sending anything** (#78). A WPA/WPA2 passphrase is 8 to 63 ASCII characters, or a 64-digit
+  hex key. A 4-character password used to be written, then waited out for the full 3
+  minutes (seen on hardware, 2026-12-06). An empty password is accepted only for a network
+  the scan shows as open. A password within the rules can still be wrong; the verification
+  still decides that.
+
 ## [0.10.2] — 2026-12-06
 
 ### Fixed

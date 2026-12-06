@@ -259,6 +259,40 @@ def network_write_preflight(state: dict, target: str, *, ssid: str | None = None
 
 
 # -- switch --------------------------------------------------------------------
+_HEX = frozenset("0123456789abcdefABCDEF")
+
+
+def check_wifi_password(password: str, *, ssid: str | None = None,
+                        scan: dict | None = None) -> None:
+    """Refuse a password that can never join a WPA/WPA2-Personal network, before anything
+    is sent (#78).
+
+    A WPA/WPA2-Personal passphrase is 8 to 63 ASCII characters, or a raw key of exactly 64
+    hex digits (IEEE Std 802.11-2020, the passphrase-to-PSK mapping). An empty password
+    is accepted only when the scan shows the network open; without a scan entry it is
+    refused, because the network's security is unknown. A password inside the rules can
+    still be wrong: only the verification shows that. The password is never echoed.
+    """
+    entry = None
+    if scan and ssid is not None:
+        entry = next((n for n in scan.get("networks", []) if n.get("ssid") == ssid), None)
+    if password == "":
+        if entry is not None and entry.get("secured") is False:
+            return
+        raise ValueError("an empty password can only join an open network, and the scan "
+                         "does not show this one as open")
+    if len(password) == 64:
+        if set(password) <= _HEX:
+            return
+        raise ValueError("a 64-character password must be a hex key (0-9, a-f); "
+                         "a passphrase is 8 to 63 characters")
+    if not 8 <= len(password) <= 63:
+        raise ValueError(f"a WPA/WPA2 passphrase is 8 to 63 characters; this one has "
+                         f"{len(password)}, so it cannot join. Nothing was sent")
+    if not password.isascii():
+        raise ValueError("a WPA/WPA2 passphrase is ASCII characters only")
+
+
 def switch_to_wifi(client, ssid: str, password: str | None = None, *, use_stored: bool = False,
                    verify: bool = True, timeout_s: float = 180, poll_s: float = 5,
                    min_rssi: int = DEFAULT_MIN_RSSI, scan: dict | None = None,
@@ -290,6 +324,7 @@ def switch_to_wifi(client, ssid: str, password: str | None = None, *, use_stored
     else:
         if password is None:
             raise ValueError("a password is required unless use_stored=True")
+        check_wifi_password(password, ssid=ssid, scan=scan)
         source = "the caller"
 
     state = network_state(client)
