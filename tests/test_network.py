@@ -213,3 +213,39 @@ def test_status_warns_only_when_nothing_but_wifi(site_emu, capsys):
     assert cli.main(["--host", "127.0.0.1", "--port", str(emu.port), "network", "status"]) == 0
     out = capsys.readouterr().out
     assert "A Wi-Fi write could strand this gateway" in out
+
+
+# -- a password that can never join is refused before anything is sent (#78) -----------
+@pytest.mark.parametrize("pw", ["abcd", "1234567", "x" * 65, "g" * 64, "pässwörd1"])
+def test_impossible_password_is_refused_and_nothing_sent(site_emu, pw):
+    site, _, c = site_emu()
+    with pytest.raises(ValueError):
+        net.switch_to_wifi(c, OTHER, pw, poll_s=0.05, timeout_s=0.3)
+    assert site.writes == []
+
+
+@pytest.mark.parametrize("pw", ["12345678", "x" * 63, "a1" * 32])
+def test_valid_length_password_is_sent(site_emu, pw):
+    site, _, c = site_emu()
+    net.switch_to_wifi(c, OTHER, pw, poll_s=0.05, timeout_s=0.3)
+    assert len(site.writes) == 1
+
+
+def test_empty_password_only_for_an_open_network():
+    open_scan = {"networks": [{"ssid": "weak", "secured": False}]}
+    net.check_wifi_password("", ssid="weak", scan=open_scan)          # open: allowed
+    with pytest.raises(ValueError):
+        net.check_wifi_password("", ssid=HOME, scan={"networks": [{"ssid": HOME,
+                                                                    "secured": True}]})
+    with pytest.raises(ValueError):
+        net.check_wifi_password("", ssid=HOME)                         # unknown: refused
+
+
+def test_cli_refuses_a_short_password_with_exit_2(site_emu, capsys, monkeypatch):
+    site, emu, _ = site_emu()
+    monkeypatch.setenv("FWH_WIFI_PASSWORD", "abcd")
+    rc = cli.main(["--host", "127.0.0.1", "--port", str(emu.port), "--retries", "0",
+                   "network", "set-wifi", "--ssid", OTHER, "--yes"])
+    err = capsys.readouterr().err
+    assert rc == 2 and "8 to 63" in err and "abcd" not in err
+    assert site.writes == []
