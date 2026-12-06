@@ -109,6 +109,8 @@ over the local broker channel. `franklinwh-direct-connect` speaks it directly.
 - :material-test-tube: **[Emulator review (baseline 2026-12-03)](reviews/2026-12-03-emulator-direct-connect.md)** —
   how faithfully the FranklinWH Gateway Emulator answers this library's Direct Connect
   reads, as of that date.
+- :material-lan-disconnect: **[Transport review (2026-12-06)](reviews/2026-12-06-transport-connection-review.md)** —
+  how the library behaves when a connection fails: retries, stale replies, and the tests it needs.
 
 </div>
 
