@@ -59,6 +59,30 @@ _FALLBACK: dict[int, dict[str, Any]] = {
 }
 
 
+_NEUTRAL = {"number": 0, "string": "", "list": []}
+
+
+def _recorded_shape(req_cmd: int) -> dict[str, Any] | None:
+    """A reply for a read this emulator does not model but the aGate is recorded
+    answering: the recorded key set (newest firmware that has it) with neutral values (0,
+    "", []), ``result`` 0. MODEL ONLY: the keys are observed, the values are not.
+
+    Without it the emulator answered such reads with a bare ``{opt, result}`` envelope,
+    which the transport treats as an empty read since 0.10.2 (#1). A code never recorded
+    keeps the bare envelope, so a probe still reports it as accepted with no data.
+    """
+    from . import keysets
+    for fw in reversed(keysets.firmwares()):
+        keys = keysets.reply_keys(fw, req_cmd)
+        if keys:
+            body = {k: _NEUTRAL.get(kind) for k, kind in keys.items()}
+            body.update({"opt": 0, "result": 0})
+            if "reason" in keys:
+                body["reason"] = 0
+            return body
+    return None
+
+
 def _load_canned(pcap: str | None) -> dict[int, str]:
     """Map response cmdType -> exact dataArea JSON string, from a capture."""
     canned: dict[int, str] = {}
@@ -228,7 +252,7 @@ class Emulator:
             elif resp_cmd in _FALLBACK:
                 data = _FALLBACK[resp_cmd]
             else:
-                data = {"opt": 0, "result": 0}
+                data = _recorded_shape(fr.cmd_type) or {"opt": 0, "result": 0}
         return protocol.encode_frame(resp_cmd, self.equip_no, data,
                                      snno=self.stale_snno.get(fr.cmd_type, fr.snno))
 
