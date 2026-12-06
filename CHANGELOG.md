@@ -6,6 +6,45 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **`connects` now counts connections established**, as its docstring said. It used to
+  count `connect()` calls, which hid failed attempts. Failed attempts are in the new
+  `counters["connect_attempts"]`. On a healthy session both read 1.
+- **A failed request or login now closes the socket.** The next call reconnects. Code
+  that checked `connected` after an error will now see `False`.
+- **Fewer connection attempts per request.** One request makes at most `retries + 1` TCP
+  attempts; it used to make up to 15 with the default `retries=2`. A request against an
+  unreachable gateway now fails sooner.
+
+### Fixed
+
+- **A late reply is no longer returned as the answer to a later request** (#87). After a
+  read timed out, its reply could arrive late and be handed to the next request for the
+  same command, with no error. Replies are now matched by command and sequence number
+  (`snno`, which the aGate echoes: measured on V12R02B65D00), stale ones are discarded and
+  counted, and the socket is closed after any failure.
+- **One request no longer makes up to 15 connection attempts** when the gateway refuses
+  (#87). Retries were nested inside retries; it is now at most `retries + 1`.
+- **No socket is left open after a failed read or login** (#87).
+- **`connect()` and `close()` are now safe to call from another thread** while a request is
+  in progress (#87).
+
+### Added
+
+- **`DirectConnectClient.counters`**: connect attempts, connections, timeouts, stale replies
+  discarded, and re-logins (#87).
+- **`connect_timeout`** on `DirectConnectTransport`, defaulting to `timeout` (#87).
+- **`on_event`**, an optional callback on the client and transport, called as
+  `on_event(name, transport)` for each socket opened (`connect`) and actually closed
+  (`close`), and for `connect_failed`, `relogin`, `timeout` and `stale_frame`. It lets a
+  caller attribute each socket to the part that asked for it, including the reconnects and
+  drops that happen inside a request (#87; asked for by the DC Bridge's connection
+  monitor).
+- **Emulator fault modes** for testing failure handling: `fault="silent"`, `fault="close"`,
+  and a delayed reply (`reply_delay`, `delay_first`), with `accepts` and `frames_received`
+  counters (#87).
+
 ### Changed
 
 - **`network status` now judges "Write safety" for a Wi-Fi write**, as `set-wifi` does,

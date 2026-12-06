@@ -207,6 +207,30 @@ to the Bridge session on 2026-11-27 as its own items.
 
 ---
 
+## DEF-TRANSPORT-RETRY-NESTING — stale replies, nested retries and leftover sockets on connection failure
+
+**Severity:** S2 · **Status:** FIX ON BRANCH `fix/transport-retry` · **Filed:** 2026-12-06 · **Area:** transport · **Issue:** #87
+
+A late reply to a timed-out read was returned to the next request for the same command,
+because replies were paired by command only. One read made up to 15 TCP attempts while the
+gateway refused (retries nested inside retries). Sockets were left open after a failed
+read or login, and `connects` counted calls, not connections. Found by an independent
+review relayed by the DC Bridge (L1–L4) and this repo's own review (L5–L7). All measured
+on local test sockets; the full record is
+[`docs/reviews/2026-12-06-transport-connection-review.md`](docs/reviews/2026-12-06-transport-connection-review.md).
+
+**Evidence for the fix's key assumption:** the aGate echoes `snno`. Measured on
+V12R02B65D00 on 2026-12-06 (snno 4242 → 4242, 777 → 777, read-only), and in two archived
+app captures from this site (57/57 and 167/167 replies).
+
+**Fix:** flat retries (one TCP attempt per pass); drop the socket and its buffer after any
+failure; pair replies by `cmdType + snno`, counting and discarding stale ones; a receive
+wait bounded by `timeout`; `connect()`/`close()` under the lock; honest counters and
+`connect_timeout`. Tests: `tests/test_transport_failures.py`, against new in-process
+Emulator fault modes. **Regression risk:** medium; every request and login go through it.
+
+---
+
 ## DEF-WIRELOG-CAMELCASE-NETWORK — redacted wire logs leak 1117's MAC addresses and LAN IPs
 
 **Severity:** S1 (privacy disclosure; owner agreed 2026-11-26) · **Status:** RELEASED in 0.6.2 (2026-11-27; PR #50, release #51) · **Filed:** 2026-11-26 · **Area:** wire log

@@ -93,14 +93,20 @@ class DirectConnectClient:
 
     def __init__(self, host: str, port: int = 9000, *, timeout: float = DEFAULT_TIMEOUT,
                  retries: int = DEFAULT_RETRIES, equip_no: str | None = None,
-                 wire_log: Any | None = None):
+                 wire_log: Any | None = None,
+                 on_event: Any | None = None):
         """``wire_log``: an optional :class:`~franklinwh_direct_connect_api.WireLog`.
 
         Every frame this client sends or receives is appended to it, the 1101/1102 login
         included. Redacted, truncated and size-capped by default -- see that class.
+
+        ``on_event``: an optional ``callback(name, transport)`` for each socket opened or
+        closed, failed connect, re-login, timeout and stale reply (see
+        ``transport.EVENTS``). Called with the transport's lock held; keep it quick.
         """
         self.transport = DirectConnectTransport(host, port, timeout=timeout,
-                                                retries=retries, wire_log=wire_log)
+                                                retries=retries, wire_log=wire_log,
+                                                on_event=on_event)
         self._equip = equip_no
 
     # -- lifecycle -----------------------------------------------------------
@@ -151,10 +157,23 @@ class DirectConnectClient:
 
     @property
     def connects(self) -> int:
-        """Real TCP connects this client has made. 1 after a healthy held session has
+        """TCP connections this client has established (failed attempts are in
+        ``counters["connect_attempts"]``). 1 after a healthy held session has
         run for hours; climbing means the session is not being reused, which is the
         thing persistence exists to prevent and the only way to notice it."""
         return self.transport.connects
+
+    @property
+    def counters(self) -> dict[str, int]:
+        """Connection health since this client was made (#87): ``connect_attempts`` (TCP
+        attempts), ``connects`` (connections established), ``timeouts``, ``stale_frames``
+        (late replies discarded) and ``relogins``. On a healthy held session
+        ``connects`` stays at 1; a climbing ``connect_attempts`` or ``stale_frames`` is
+        the gateway, or the network, failing."""
+        t = self.transport
+        return {"connect_attempts": t.connect_attempts, "connects": t.connects,
+                "timeouts": t.timeouts, "stale_frames": t.stale_frames,
+                "relogins": t.relogins}
 
     @property
     def equip_no(self) -> str:

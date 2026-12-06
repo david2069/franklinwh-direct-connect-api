@@ -270,11 +270,17 @@ def test_new_named_reads(broker):
             assert result["result"] == 0, f"{method} returned unexpected: {result}"
 
 
+class _FakeSock:
+    """Stands in for a connected socket in the unit tests that patch the transport."""
+    def close(self):
+        pass
+
+
 def test_transport_retries_on_transient_error():
     # A transient failure (e.g. wifi drop / connection reset) should trigger a
     # reconnect + retry, not surface to the caller.
     t = DirectConnectTransport("host", retries=1, retry_backoff=0)
-    t._sock = object()  # pretend connected
+    t._sock = _FakeSock()  # pretend connected
     calls = {"n": 0}
     def flaky_send(*a, **k):
         calls["n"] += 1
@@ -283,7 +289,7 @@ def test_transport_retries_on_transient_error():
     t.send_frame = flaky_send
     reply = protocol.Frame(1302, "EQUIP", {"opt": 0, "result": 0})
     t.recv_frame = lambda **k: reply
-    t._reconnect = lambda: setattr(t, "_sock", object())
+    t._connect_once = lambda: setattr(t, "_sock", _FakeSock())
     assert t.request(1301, "EQUIP", {"opt": 0}) is reply
     assert calls["n"] == 2  # failed once, retried once, succeeded
 
@@ -291,7 +297,7 @@ def test_transport_retries_on_transient_error():
 def test_transport_matches_error_frame_9999():
     from franklinwh_direct_connect_api.transport import ERROR_CMD
     from types import SimpleNamespace as NS
-    m = DirectConnectTransport._matches
+    m = DirectConnectTransport("host")._matches   # no request waiting: no snno check
     assert m(NS(cmd_type=ERROR_CMD), 1234) is True   # 9999 terminates any wait
     assert m(NS(cmd_type=1234), 1234) is True         # exact match
     assert m(NS(cmd_type=1235), 1234) is False        # wrong frame buffered
@@ -307,8 +313,7 @@ def test_transport_login_retries_on_transient_error():
         if calls["n"] == 1:
             raise TransportError("connection closed by peer")
         return "MANIFEST"
-    t.connect = lambda: setattr(t, "_sock", object())
-    t.close = lambda: setattr(t, "_sock", None)
+    t._connect_once = lambda: setattr(t, "_sock", _FakeSock())
     t._do_login = flaky_login
     assert t.login() == "MANIFEST"
     assert calls["n"] == 2
@@ -317,11 +322,11 @@ def test_transport_login_retries_on_transient_error():
 
 def test_transport_raises_after_retries_exhausted():
     t = DirectConnectTransport("host", retries=2, retry_backoff=0)
-    t._sock = object()
+    t._sock = _FakeSock()
     def always_fail(*a, **k):
         raise TransportError("boom")
     t.send_frame = always_fail
-    t._reconnect = lambda: setattr(t, "_sock", object())
+    t._connect_once = lambda: setattr(t, "_sock", _FakeSock())
     with pytest.raises(TransportError):
         t.request(1301, "EQUIP", {"opt": 0})
 
