@@ -56,8 +56,10 @@ class FakeBroker:
             da = {"opt": 0, "result": 0, "mode": 85232, "name": "Self-Consumption",
                   "p_uti": 19, "p_fhp": 509, "p_load": 519, "soc": 66.5}
             return protocol.encode_frame(1302, EQUIP, da, snno=fr.snno)
-        # generic echo
-        return protocol.encode_frame(fr.cmd_type + 1, EQUIP, {"opt": 0, "result": 0},
+        # generic echo, with one data field: a bare result:0 envelope is an empty
+        # read to the transport (#1)
+        return protocol.encode_frame(fr.cmd_type + 1, EQUIP,
+                                     {"opt": 0, "result": 0, "echo": fr.cmd_type},
                                      snno=fr.snno)
 
 
@@ -287,7 +289,7 @@ def test_transport_retries_on_transient_error():
         if calls["n"] == 1:
             raise TransportError("connection closed by peer")
     t.send_frame = flaky_send
-    reply = protocol.Frame(1302, "EQUIP", {"opt": 0, "result": 0})
+    reply = protocol.Frame(1302, "EQUIP", {"opt": 0, "result": 0, "soc": 50})
     t.recv_frame = lambda **k: reply
     t._connect_once = lambda: setattr(t, "_sock", _FakeSock())
     assert t.request(1301, "EQUIP", {"opt": 0}) is reply

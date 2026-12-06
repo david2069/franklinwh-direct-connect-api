@@ -32,3 +32,14 @@ def reply_keys(firmware: str, cmd: int, exchange: str = "read") -> dict[str, str
     """``{key: kind}`` recorded for ``cmd``'s reply on ``firmware``, or ``None`` if unrecorded."""
     entry = load()["firmware"].get(firmware, {}).get("cmds", {}).get(str(cmd), {}).get(exchange)
     return None if entry is None else dict(entry["keys"])
+
+
+@lru_cache(maxsize=1)
+def recorded_reads() -> frozenset[int]:
+    """Request cmdTypes with a recorded **read** reply on any firmware (#1).
+
+    Every such recording carries at least one key besides ``opt``/``result``/``reason``,
+    which is what lets the transport treat an envelope-only reply to one of them as empty.
+    """
+    return frozenset(int(c) for fw in load()["firmware"].values()
+                     for c, x in fw.get("cmds", {}).items() if "read" in x)

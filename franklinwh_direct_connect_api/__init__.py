@@ -52,8 +52,8 @@ from .protocol import (
     encode_frame,
     iter_pcap_frames,
 )
-from .transport import (DirectConnectTransport, GatewayRejected, TransportError,
-                        WriteUnconfirmed)
+from .transport import (DirectConnectTransport, EmptyReply, GatewayRejected,
+                        TransportError, WriteUnconfirmed)
 from .discover import (
     HostResult,
     PortResult,
@@ -100,6 +100,7 @@ __all__ = [
     "TransportError",
     "WriteUnconfirmed",
     "GatewayRejected",
+    "EmptyReply",
     "AccessoryNotInstalled",
     "Emulator",
     "HostResult",
