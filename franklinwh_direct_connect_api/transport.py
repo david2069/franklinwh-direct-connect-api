@@ -74,6 +74,26 @@ class WriteUnconfirmed(TransportError):
             f"Whether it was applied is unknown: read it back.")
 
 
+#: The status fields every reply carries. A read reply with nothing else carries no data.
+ENVELOPE_KEYS = frozenset({"opt", "result", "reason"})
+
+
+class EmptyReply(TransportError):
+    """A read was answered ``result: 0`` with only the status envelope, and no data (#1).
+
+    Seen once on hardware: a 1725 mode-list read under 16 concurrent exchanges answered
+    ``{"opt": 1, "result": 0, "reason": 0}`` (V12R02B30D06, 2026-09-12), where a normal
+    reply carries ``current_id`` and ``list``. It is raised only for commands whose
+    recorded read replies all carry data (:func:`keysets.recorded_reads`), and a read is
+    retried before it is raised, as after a timeout.
+    """
+
+    def __init__(self, cmd_type: int, data_area: Any):
+        self.cmd_type = cmd_type
+        self.data_area = data_area
+        super().__init__(f"request {cmd_type} answered with no data: {data_area!r}")
+
+
 class GatewayRejected(TransportError):
     """The aGate answered a request with its generic ``9999`` error frame (issue #1).
 
@@ -404,6 +424,21 @@ class DirectConnectTransport:
             raise GatewayRejected(cmd_type, fr.data_area)
         return fr
 
+    @staticmethod
+    def _check_not_empty(cmd_type: int, data_area: Any, want: int | None, fr: Frame) -> None:
+        """Raise :class:`EmptyReply` for a read of a recorded command answered with only
+        the status envelope and ``result: 0`` (#1). Writes are never checked: their acks
+        are envelope-only by design."""
+        if want is None or fr.cmd_type != want or not is_resendable(cmd_type, data_area):
+            return
+        body = fr.data_area
+        if not isinstance(body, dict) or body.get("result") != 0:
+            return
+        if set(body) <= ENVELOPE_KEYS:
+            from . import keysets
+            if int(cmd_type) in keysets.recorded_reads():
+                raise EmptyReply(cmd_type, body)
+
     def _await(self, want: int | None, snno: int) -> Frame:
         """Wait for the reply to the request sent with ``snno``."""
         self._want_snno = snno if want is not None else None
@@ -426,7 +461,9 @@ class DirectConnectTransport:
                 self._ensure_connected()
                 sent = True     # from here on, part or all of the frame may be on the wire
                 snno = self.send_frame(cmd_type, equip_no, data_area)
-                return self._await(want, snno)
+                fr = self._await(want, snno)
+                self._check_not_empty(cmd_type, data_area, want, fr)
+                return fr
             except (TransportError, TimeoutError, OSError) as e:
                 last = e
                 self._drop()

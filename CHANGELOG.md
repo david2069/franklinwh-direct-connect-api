@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A read answered with no data is no longer returned as if it were data** (#1, part 2).
+  A read of a recorded command answered `result: 0` with only `opt`/`result`/`reason` is
+  retried like a timeout, then raises the new `EmptyReply`. This was seen once on hardware,
+  a 1725 mode-list read under heavy concurrent load. Writes and commands with no recorded
+  reply are not affected.
+
 ## [0.10.1] — 2026-12-06
 
 ### Upgrade notes

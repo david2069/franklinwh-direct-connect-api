@@ -198,3 +198,53 @@ def test_on_event_reports_failed_connects_and_survives_a_raising_hook():
     with pytest.raises(TransportError):
         t.request(1301, "X", {"opt": 0})
     assert seen == ["connect_failed", "connect_failed"]
+
+
+# -- #1 part 2: an envelope-only result:0 reply to a read is not data -------------------
+ENVELOPE = {"opt": 1, "result": 0, "reason": 0}     # the reply recorded on 2026-09-12
+
+
+def _mode_list_emu(emus, empties):
+    calls = {"n": 0}
+
+    def h1725(req):
+        calls["n"] += 1
+        if calls["n"] <= empties:
+            return dict(ENVELOPE)
+        return {"current_id": 85232, "result": 0, "opt": 1,
+                "list": [{"id": 85232, "name": "Self-Consumption"}]}
+    return emus(extra={1725: h1725}), calls
+
+
+def test_an_empty_read_reply_is_retried(emus):
+    emu, calls = _mode_list_emu(emus, empties=1)
+    t = _transport(emu.port, retries=1)
+    fr = t.request(1725, "X", {"opt": 1})
+    assert fr.data_area["current_id"] == 85232 and calls["n"] == 2
+    t.close()
+
+
+def test_an_empty_read_reply_raises_once_retries_are_spent(emus):
+    from franklinwh_direct_connect_api import EmptyReply
+    emu, calls = _mode_list_emu(emus, empties=5)
+    t = _transport(emu.port, retries=1)
+    with pytest.raises(EmptyReply) as ei:
+        t.request(1725, "X", {"opt": 1})
+    assert ei.value.data_area == ENVELOPE and calls["n"] == 2
+
+
+def test_an_envelope_only_write_ack_is_still_data(emus):
+    emu = emus(extra={1727: lambda req: {"opt": 3, "result": 0, "reason": 0}})
+    t = _transport(emu.port)
+    assert t.request(1727, "X", {"opt": 3, "current_id": 1}).data_area["result"] == 0
+    t.close()
+
+
+def test_an_unrecorded_command_is_not_judged(emus):
+    from franklinwh_direct_connect_api import keysets
+    cmd = 1211                                   # catalogued, but no reply ever recorded
+    assert cmd not in keysets.recorded_reads()
+    emu = emus(extra={cmd: lambda req: {"opt": 0, "result": 0, "reason": 0}})
+    t = _transport(emu.port)
+    assert t.request(cmd, "X", {"opt": 0}).data_area == {"opt": 0, "result": 0, "reason": 0}
+    t.close()
