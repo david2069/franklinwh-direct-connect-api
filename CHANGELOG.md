@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.3] — 2026-12-06
+
 ### Added
 
 - **`set_mode()` returns the programme id it wrote** as `requested_id`, and the resolution
