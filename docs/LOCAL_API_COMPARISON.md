@@ -13,11 +13,12 @@ differs. They are **not** forks of each other.
 | PyPI | `franklinwh-direct-connect-api` | — (source only) |
 | License | MIT | MIT |
 | Focus | full data layer + control + tooling + emulator | transport + command table |
-| Client methods | 58 public methods | ~10 |
+| Client methods | 58 public methods | 14 public methods (8 queries, 1 setter, plus transport calls) |
 | Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (4 are marked UNCONFIRMED: 1207, 1209, 1823, 1825) | 44-command table (names/opcodes) |
 | Reads (battery cells, PE, energy, TOU, generator…) | ✅ deep | ⚠️ a few high-level queries |
 | Writes / control (mode, circuits, generator, off-grid, DER, Debug Mode, Wi-Fi) | ✅ 8 writes, most self-verifying (see the caveat below) | ⚠️ SunSpec-Modbus enable only |
-| Emulator / mock aGate | ✅ dynamic, multi-aPower | ❌ |
+| Connection handling | ✅ bounded retries, drop on failure, stale-reply guard, counters and event hook (0.10.1–0.10.5) | basic connect/request |
+| Emulator / mock aGate | ✅ dynamic, multi-aPower, with failure modes | ❌ |
 | LAN discovery / scan | ✅ | ❌ |
 | CLI | ✅ 90 subcommands: 87 commands (21 purpose-built + 66 generated per cmdType) plus the aliases `bms`, `mode_page` and `net` | ❌ |
 | Docstrings & worked examples | ✅ rich (66 docstring blocks in `client.py` alone) | ✅ README example |
@@ -101,22 +102,58 @@ discards. See [the table in USAGE](USAGE.md#writes-from-the-library).
   **persisting writes** (toggle a mock circuit or set the mode and it sticks — checked
   offline 2026-10-15). No hardware needed to develop against. It is a development aid,
   not evidence of device behaviour.
+  * **Failure modes** (0.10.1, 0.10.4): `fault="silent"` (accepts, never replies),
+    `fault="close"` (closes on accept), `reply_delay`/`delay_first` (late replies), and
+    `stale_snno` (replies stamped with another request's `snno`, as the aGate does). These
+    let a client's failure handling be tested without the hardware. The modes model a
+    failing gateway; they are not observations of one.
+  * **Recorded shapes** (0.10.5): a read the emulator does not model, but the aGate is
+    recorded answering, gets the recorded key set with neutral values (0, "", []), not an
+    empty envelope. The keys are observed; the values are not.
 * **Discovery** — LAN scan for gateways on TCP 9000 with a real login handshake.
 * **Proxy / pcap decode / analyze** — a transparent decoding relay and offline capture
   tooling.
 * **CLI** — 21 purpose-built subcommands (`battery`, `mode`, `tou`, `energy_rollup`,
   `grid_profile`, `der_comms`, `debug_mode`, `accessories`, `network`, `scan`, `health`,
   `emulate`, `probe`, `call`, …) plus 66 generated, one per remaining catalogued cmdType —
-  87 commands on 0.10.0, 90 subcommand names with the aliases `bms`, `mode_page` and `net`.
+  87 commands on 0.10.5, 90 subcommand names with the aliases `bms`, `mode_page` and `net`.
 
 Not in this library, and listed here only because people look for it: Home Assistant
 entities, MQTT discovery, a REST API and a web UI are the
 [Direct Connect Bridge](https://github.com/david2069/franklinwh-direct-connect-bridge)'s,
 a separate application built on this library.
 
-voidstarr provides `LocalClient` with ~10 query helpers plus `set_sunspec_modbus`, and
+voidstarr provides `LocalClient` with 8 query helpers plus `set_sunspec_modbus`, and
 raw `request()` for anything else — a solid base to build on, but the functional
 surface stops at the transport plus a handful of reads.
+
+### Connection handling (0.10.1–0.10.5)
+
+What the library does when the gateway or the network misbehaves. Each point was found
+and fixed in December 2026, and is covered by `tests/test_transport_failures.py`:
+
+* **Bounded retries.** One request makes at most `retries + 1` TCP attempts. Before
+  0.10.1 retries were nested, and one read could make 15 attempts while the gateway
+  refused (measured on a local test socket).
+* **Drop on failure.** After any timeout, reset or failed login, the socket and its buffer
+  are discarded, so a late reply can never be returned to a later request.
+* **Stale-reply guard.** Login (1102) and power-flow (1302) replies must carry their
+  request's `snno`. Other replies are paired by command, because the aGate does not
+  reliably echo `snno` on them (V12R02B65D00, measured 2026-12-06; #98).
+* **No silent empty reads.** A read answered `result: 0` with no data is retried, then
+  raises `EmptyReply` (0.10.2).
+* **Writes are never resent** after a timeout: `WriteUnconfirmed` says to read back.
+* **Visibility.** `client.counters` (connect attempts, connections, timeouts, stale
+  replies, re-logins) and an optional `on_event(name, transport)` hook for each socket
+  opened or closed. `connect_timeout` is separate from the read timeout.
+* **Refusing what cannot work.** `switch_to_wifi()` refuses a password outside the WPA
+  passphrase rules before writing (0.10.3). `set_mode()` returns the `requested_id` it
+  wrote, so a caller can confirm by read-back (0.10.3).
+
+The full record is the [transport review](reviews/2026-12-06-transport-connection-review.md).
+
+voidstarr's client opens a socket and sends requests. It has no retry policy, failure
+counters or stale-reply handling to compare.
 
 ---
 
@@ -182,6 +219,13 @@ application built on this library, and the best documentation of what the librar
 (Sizes and endpoint counts are that repository's to state, not this one's — a copy of
 them here went stale. Read it directly.)
 
+The Bridge is also the working example of the connection counters and the `on_event`
+hook: its Health → Connection monitor is built on them (Bridge PRs #1123, #1126, #1127).
+The Bridge reports, measured on the reference aGate in a read-only 2.5-minute browse,
+timeouts falling from 8 to 0 between library 0.10.4 and 0.10.5. Its one-session-per-aGate
+lock took concurrent sessions from 7 to 1. These are the Bridge's measurements, not
+re-checked here.
+
 So a developer evaluating this library doesn't have to imagine what it enables — they can
 run a production-grade app that exercises nearly the entire surface (reads, verified
 writes, MQTT, REST, and a web UI) against real hardware **or** the built-in emulator.
@@ -216,8 +260,9 @@ the framing is invisible to everything above it.
 
 *Credit: the per-serial seed formula and the `CommunicationCmd` enum are the work of
 `voidstarr/franklinwh_local` (MIT). Written 2026-09-19; this library's counts re-measured
-against 0.4.0 on 2026-10-15, and the CLI and UNCONFIRMED counts again against 0.7.0 on
-2026-12-03. The counts in the table are asserted against the code by
-`tests/test_comparison_claims.py`. Figures for voidstarr's library are as read on the earlier
-date and were not re-checked — both libraries evolve, so re-check the repos for current
-coverage.*
+against 0.4.0 on 2026-10-15, the CLI and UNCONFIRMED counts again against 0.7.0 on
+2026-12-03, and the CLI counts against 0.10.5 on 2026-12-07. The counts in the table are
+asserted against the code by `tests/test_comparison_claims.py`. voidstarr's repository was
+re-checked on 2026-12-07: still one commit (`43d8e26`, 2026-04-24), a 44-entry command
+table, 14 public client methods, and MIT declared in `pyproject.toml` (the repository has no
+LICENSE file).*
