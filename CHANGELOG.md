@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.4] — 2026-12-06
+
 ### Fixed
 
 - **`mode_list()` no longer times out when the aGate answers with an old sequence number**
