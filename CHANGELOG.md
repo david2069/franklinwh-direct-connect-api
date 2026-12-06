@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`set_mode()` returns the programme id it wrote** as `requested_id`, and the resolution
+  is public as **`resolve_mode_id(mode)`** (#16). A caller can confirm a switch by polling
+  `mode_list()["current_id"]` until it equals `requested_id`. That works even when the mode
+  was already active, where "current_id changed" never fires. `mode --set --json` now
+  includes `requested_id` and `confirmed`.
+
+### Changed
+
+- **The mode-resolution docstring no longer says `scheduling_type` equals the cloud's
+  `workMode`.** It matches for TOU, Self-Consumption and Emergency Backup (1/2/3), but
+  Smart Energy Dispatch reads 5 locally and 7 in the cloud (#77).
+
 ## [0.10.2] — 2026-12-06
 
 ### Fixed

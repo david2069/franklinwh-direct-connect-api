@@ -32,7 +32,7 @@ answers is still not established; the emulator models only the missing reply.
 
 ### FEAT-SET-MODE-RESOLVED-ID — `set_mode()` should return the mode id it resolved
 
-**Severity:** S3 · **Status:** QUEUED · **Filed:** 2026-10-21 · **Area:** client · **Issue:** #16 · **Related:** Bridge #258 (open)
+**Severity:** S3 · **Status:** DONE on `feat/set-mode-resolved-id` (2026-12-06): `set_mode()` returns `requested_id`; `resolve_mode_id()` is public · **Filed:** 2026-10-21 · **Area:** client · **Issue:** #16 · **Related:** Bridge #258 (open)
 
 Still true: `set_mode()` returns only the 1727 reply (`client.py`, `set_mode`), and the id it
 resolves via the private `_resolve_mode_id()` is not returned. The Bridge wants it so it can

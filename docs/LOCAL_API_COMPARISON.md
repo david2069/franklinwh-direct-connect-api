@@ -13,7 +13,7 @@ differs. They are **not** forks of each other.
 | PyPI | `franklinwh-direct-connect-api` | — (source only) |
 | License | MIT | MIT |
 | Focus | full data layer + control + tooling + emulator | transport + command table |
-| Client methods | 57 public methods | ~10 |
+| Client methods | 58 public methods | ~10 |
 | Device capabilities covered | 70 cmdTypes catalogued, most with hardware-verified semantics (4 are marked UNCONFIRMED: 1207, 1209, 1823, 1825) | 44-command table (names/opcodes) |
 | Reads (battery cells, PE, energy, TOU, generator…) | ✅ deep | ⚠️ a few high-level queries |
 | Writes / control (mode, circuits, generator, off-grid, DER, Debug Mode, Wi-Fi) | ✅ 8 writes, most self-verifying (see the caveat below) | ⚠️ SunSpec-Modbus enable only |

@@ -396,3 +396,27 @@ def test_set_mode_resolves_via_scheduling_type_not_substring():
         c.set_mode(alias)
         _, _, data = c.transport.request.call_args.args
         assert data["current_id"] == expect, f"{alias} -> {data}"
+
+
+# -- #16: set_mode says which id it wrote ------------------------------------------------
+def test_set_mode_returns_the_requested_id():
+    c = _mock_client({"result": 0, "opt": 3})
+    r = c.set_mode(29287)
+    assert r["requested_id"] == 29287 and r["result"] == 0
+
+
+def test_resolve_mode_id_is_public_and_matches_set_mode():
+    from franklinwh_direct_connect_api.emulator import Emulator
+    emu = Emulator("127.0.0.1", 0, seed=1).start()
+    try:
+        with DirectConnectClient("127.0.0.1", emu.port, timeout=2.0, retries=0) as c:
+            c.login()
+            target = c.resolve_mode_id("self")
+            assert target == c._resolve_mode_id("self")          # old name still works
+            r = c.set_mode("self")
+            assert r["requested_id"] == target
+            assert c.mode_list()["current_id"] == target           # confirm by read-back
+            # Already active: "changed" would never fire; "equals requested_id" does.
+            assert c.set_mode("self")["requested_id"] == c.mode_list()["current_id"]
+    finally:
+        emu.stop()

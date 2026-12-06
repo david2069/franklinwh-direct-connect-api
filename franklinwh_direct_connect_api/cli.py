@@ -860,7 +860,9 @@ def _cmd_control(args: argparse.Namespace) -> int:
                 after = c.mode_list().get("current_id")
                 if args.json:
                     out: dict = {"set": args.set, "result": reply.get("result"),
-                                 "current_id_before": before, "current_id_after": after}
+                                 "requested_id": reply.get("requested_id"),
+                                 "current_id_before": before, "current_id_after": after,
+                                 "confirmed": after == reply.get("requested_id")}
                     json.dump(out, sys.stdout); print()
                 else:
                     print(f"mode --set {args.set}: result={reply.get('result')}  "
