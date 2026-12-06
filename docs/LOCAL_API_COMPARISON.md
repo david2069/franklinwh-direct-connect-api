@@ -10,7 +10,7 @@ differs. They are **not** forks of each other.
 | | **`franklinwh-direct-connect`** (this repo) | **`voidstarr/franklinwh_local`** |
 | --- | --- | --- |
 | Repo | `david2069/franklinwh-direct-connect-api` | `github.com/voidstarr/franklinwh_local` |
-| PyPI | `franklinwh-direct-connect-api`: 17 versions since 2026-10-03, latest 0.10.5 | none of its own: the README installs from source (`pip install -e .`), and its issue #1 "Distribute on pypi?" (2026-04-27) is open with no reply |
+| PyPI | `franklinwh-direct-connect-api`: 17 versions since 2026-10-03, latest 0.10.5 (earlier name `franklinwh-local`, see below) | none of its own: the README installs from source (`pip install -e .`), and its issue #1 "Distribute on pypi?" (2026-04-27) is open with no reply |
 | License | MIT | MIT |
 | GitHub (2026-12-07) | 95 commits on `main`, 81 merged PRs, 11 closed issues; 1 star, 1 fork | 1 commit, 0 PRs, 1 open issue; 2 stars, 1 fork |
 | Maintenance | **14 GitHub releases** in 37 days (v0.5.1, 2026-10-31 → v0.10.5, 2026-12-06), each checked from PyPI; 17 version tags since v0.3.0 (2026-10-03) | one commit (`43d8e26`, 2026-04-24); no releases; unchanged since |
@@ -34,23 +34,25 @@ rows claiming it here were a leftover of that plan rather than a description of 
 
 ### A note on similar PyPI names
 
-Four distributions on PyPI have confusingly similar names. **Only one is this project.**
+Four distributions on PyPI have confusingly similar names.
 
 | PyPI name | Whose | What |
 | --- | --- | --- |
-| `franklinwh-direct-connect-api` | **this project** | the only name this library has ever been published under |
-| `franklinwh-local-api` | `hAr1x` | an async **Modbus TCP** client — a different protocol entirely |
-| `franklinwh-local` | not ours; owner unconfirmed | `0.1.0a0` only, described as a direct-TCP client. voidstarr's `pyproject.toml` declares the same name and version (checked 2026-12-07), but PyPI shows no author or project links, it was uploaded 2026-06-12, and voidstarr's own README installs from source only. Who published it is not established |
+| `franklinwh-direct-connect-api` | **this project** | the current name; every release since 2026-10-03 |
+| `franklinwh-local` | **this project's earlier name** | `0.1.0a0` only (2026-06-12). Its PyPI description: "A fork of franklinwh_local by voidstarr to simplify the code and to release on pypi." Renamed to `franklinwh-direct-connect-api`, which makes `0.1.0a0` obsolete (owner, 2026-12-07) |
+| `franklinwh-local-api` | `hAr1x` | an async **Modbus TCP** client, a different protocol entirely |
 | `franklinwh` | third party | a general FranklinWH wrapper |
 
-Checked 2026-10-09 against the PyPI project scopes this account can publish to, which
-are exactly `franklinwh-cloud`, `franklinwh-direct-connect-api` and `franklinwh-modbus`.
+**Use `franklinwh-direct-connect-api`.** `franklinwh-local` `0.1.0a0` predates this repository
+(created 2026-06-17) and is not maintained.
 
-This matters because the obvious assumption is wrong: the rename to
-`franklinwh-direct-connect-api` left **no** abandoned distribution of ours behind, so
-there is nothing on PyPI to deprecate, yank or point elsewhere. A plan to publish a
-"renamed →" pointer release for `franklinwh-local` was written and then abandoned for
-exactly this reason — it is someone else's project. Do not retry it.
+*A correction:* earlier versions of this page called `franklinwh-local` "not ours" and said
+the rename left no distribution of ours behind. That rested on a 2026-10-09 check of the
+PyPI projects this account can publish to (`franklinwh-cloud`,
+`franklinwh-direct-connect-api`, `franklinwh-modbus`), which does not list
+`franklinwh-local`. The owner states it is this project's earlier name, and its PyPI
+description and upload date agree. Whether a pointer release can be published to it from
+the current PyPI account is not established.
 
 **TL;DR** — this library is a complete functional stack for *operating* the aGate;
 voidstarr's is a compact, well-documented transport core. The protocol itself is
