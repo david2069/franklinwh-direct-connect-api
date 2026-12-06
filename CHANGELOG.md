@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-06
+
 ### Upgrade notes
 
 - **`connects` now counts connections established**, as its docstring said. It used to
