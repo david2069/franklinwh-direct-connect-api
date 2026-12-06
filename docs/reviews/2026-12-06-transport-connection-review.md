@@ -79,9 +79,12 @@ on a missing key. A read with the same keys would have passed silently.
 
 **Fix.**
 1. After any failed request, close the socket and reset the frame buffer.
-2. Separately, consider matching `snno`. The Emulator echoes it; **whether the aGate does is
-   not recorded here.** It needs one read-only check on hardware before the library relies
-   on it.
+2. Also match `cmdType + snno`. **The aGate echoes `snno`** in every reply of two archived
+   app captures from this site: 57 of 57 (2025-03-24) and 167 of 167 (2026-06-19). In the
+   second, pairing by command order, as the library does today, mismatches 40 of 167 replies:
+   171 requests got 167 replies, so the order slips. Pairing by `snno` matches all 167. The
+   firmware of those captures is not recorded, so one read-only check on current firmware
+   should confirm it before the library relies on `snno` alone.
 
 ### L1 — nested retries (review, corrected)
 
@@ -166,8 +169,8 @@ repo's rule that a test which passes without the fix proves nothing):
 - They prove the library's own connection logic: counts, timing, and what it leaves behind.
 - They say nothing about how the aGate reacts to repeated connections, or why it drops off
   Wi-Fi.
-- One fact needs hardware: whether the aGate echoes `snno`. It is one read-only frame with a
-  marked `snno`, and is wanted only if the fix relies on it.
+- One fact needs hardware: that current firmware still echoes `snno`, as the two older
+  captures show. It is one read-only frame with a marked `snno`.
 
 **Release.** L5 returns wrong data silently, so the fix should go out as its own release rather
 than waiting for a large batch. The Bridge depends on this library, so it gets the upgrade
