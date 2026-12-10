@@ -46,12 +46,6 @@ DOC_NETWORKS = tuple(
     for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "127.0.0.0/8", "0.0.0.0/32")
 )
 DOC_MAC_PREFIX = "00:00:5e:00:53"
-#: Packaging manifests are expected to carry a maintainer address; it is published on the
-#: package index anyway, so flagging it there is noise rather than a leak.
-PACKAGING_FILES = frozenset({
-    "pyproject.toml", "setup.cfg", "setup.py", "package.json",
-    "build.yaml", "config.yaml", "repository.json",
-})
 ALLOWED_EMAIL_SUFFIXES = (
     "@users.noreply.github.com",
     "@noreply.anthropic.com",
@@ -83,7 +77,6 @@ def _ip_allowed(text: str) -> bool:
 
 def scan_text(path: str, text: str, denylist: Iterable[str] = (),
               *, check_ips: bool = False) -> Iterator[Finding]:
-    packaging = Path(path).name in PACKAGING_FILES
     terms = [t.lower() for t in denylist if t]
     for lineno, line in enumerate(text.splitlines(), start=1):
         if ALLOW_MARKER in line:
@@ -100,7 +93,7 @@ def scan_text(path: str, text: str, denylist: Iterable[str] = (),
                 if not _ip_allowed(m.group()):
                     yield Finding(path, lineno, "IP address", m.group())
         for m in EMAIL.finditer(line):
-            if not packaging and not m.group().lower().endswith(ALLOWED_EMAIL_SUFFIXES):
+            if not m.group().lower().endswith(ALLOWED_EMAIL_SUFFIXES):
                 yield Finding(path, lineno, "email", m.group())
         lowered = line.lower()
         for term in terms:
