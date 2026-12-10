@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-10
+
 ### Added
 
 - **A firmware and model quirks record** (#18): `franklinwh_direct_connect_api.quirks`,
