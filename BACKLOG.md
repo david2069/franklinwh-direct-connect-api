@@ -62,10 +62,11 @@ no pre-push hook. Metadata alignment is the owner's call.
 
 ### FEAT-FIRMWARE-QUIRKS-FILE — firmware and model quirks file
 
-**Severity:** S3 · **Status:** QUEUED (owner decision 2026-10-29) · **Filed:** 2026-10-28 · **Area:** catalog · **Issue:** #18 · **Related:** franklinwh-modbus#91, #118 (the format to match)
+**Severity:** S3 · **Status:** IN PROGRESS (2026-12-09): first version of the record and its loader on branch `feat/firmware-quirks-file` · **Filed:** 2026-10-28 · **Area:** catalog · **Issue:** #18 · **Related:** franklinwh-modbus#91, #118 (the format to match)
 
-No quirks file exists yet. INFO-FW-B60-KEYMAP and `docs/FIRMWARE_MAP.md` hold findings that
-would go into it.
+First version (2026-12-09): `franklinwh_direct_connect_api/data/firmware_quirks.json`
+(13 behaviours) and `quirks.py`; layout and rules in `docs/FIRMWARE_QUIRKS.md`. Not entered,
+and why, is listed there too. The library does not act on the record yet.
 
 ---
 

@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "about": "Per-firmware and per-model record of aGate behaviour over Direct Connect (sendMqtt, TCP 9000) (david2069/franklinwh-direct-connect-api#18). Same layout as franklinwh-modbus firmware_quirks.json (david2069/franklinwh-modbus#91), plus agate_model and apower_model on each observation. agate_model is the raw 1102 SyHdVersion code as read (102 is the reference AU site, measured on B30D06 and B60D00). apower_model is null where no aPower model was recorded: that means unknown, not any. Public facts only: every ref is a public issue or a file in this repo. Entries are never deleted: a firmware change adds an observation. Code acts only on status 'documented' or 'measured', and the library does not act on this file yet.",
+  "values": {
+    "status": [
+      "documented",
+      "measured",
+      "reported",
+      "inferred",
+      "speculation"
+    ],
+    "our_assessment": [
+      "defect",
+      "non_compliant",
+      "quirk",
+      "undocumented",
+      "as_specified"
+    ],
+    "vendor_position": [
+      "unknown",
+      "not_reported",
+      "reported",
+      "acknowledged",
+      "intended",
+      "fixed_in:<Vr>",
+      "wont_fix"
+    ]
+  },
+  "behaviours": {
+    "circuit_schedule_write_discarded": {
+      "point": "1409 opt:1 SwXTime / SwXTimeEn / SwXTimeSet",
+      "description": "A Smart Circuit schedule write over 1409 is acknowledged and then ignored.",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "result:0 reason:0 and no change on read-back; the cloud library also declines to write V2 schedules, which suggests a cloud-owned setting."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "accepted (result:0), not applied",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py DISCARDED_WRITES['smart_circuit_schedule']"
+          ],
+          "date": "2026-09-14",
+          "note": "Five payload shapes on circuit 2, all result:0 reason:0, nothing changed. Control: set_smart_circuit on the same command and circuit applied and read back 0->1->0."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "set_circuit_schedule() reads back and returns discarded=True for the accepted-but-ignored case."
+      }
+    },
+    "circuit_schedule_1401_write_refused": {
+      "point": "1401 opt:1 (smart_circuit_schedule)",
+      "description": "A write through 1401, the command named smart_circuit_schedule, is refused.",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "Refused with result:1 reason:-2; 1401 fields read back zero while 1409 holds the real schedule."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "refused (result:1 reason:-2)",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py CMDS[1401]"
+          ],
+          "date": "2026-09-14"
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Not written by the library; 1409 is read for the schedule."
+      }
+    },
+    "reserve_soc_local_write": {
+      "point": "1405 (min/max reserve block), 1725 opt:3, 1726 / 1727 reserved_soc",
+      "description": "Whether a per-mode reserve SoC can be written over Direct Connect.",
+      "our_assessment": {
+        "value": "undocumented",
+        "basis": "No local write path has been found; the cloud sets per-mode reserves. The owner treats a native local write as open research."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "1405 full block accepted (result:0), min/max fields read back 0",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "BACKLOG.md DEF-DOCS-STALE-CLAIMS item 1",
+            "david2069/franklinwh-direct-connect-api#62"
+          ],
+          "date": "2026-09-11",
+          "note": "Full 9-field 1405 block echoed selfMinSoc:12; read-back stayed 0. Only BBBackupSoc holds a value."
+        },
+        {
+          "firmware": "V12R02B60D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "not applied, with Debug Mode on or off",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py WRITES['set_debug_mode']"
+          ],
+          "date": "2026-10-23",
+          "note": "Reserve writes over 1726 / 1405 / 1727 did not apply."
+        },
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "not applied: 1725 answers only opt:1; 1405 accepts opt 1-7 and stores none; a 1727 re-select does not commit",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "BACKLOG.md T-RESERVE-B65D00 result"
+          ],
+          "date": "2026-12-05",
+          "note": "2026-12-04 22:12 to 2026-12-05 01:03 AEDT, no Debug Mode. Partly during an owner Storm Hedge Emergency Backup period."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "set_mode_soc() reads back and raises when the write is discarded. A reserve set through the cloud appears in 1726 reserved_soc."
+      }
+    },
+    "der_comms_502_apply_timing": {
+      "point": "1205 opt:1 sunsMdEn",
+      "description": "How soon a change to sunsMdEn opens or closes the Modbus TCP server (aGate :502).",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "The change is delayed and the delay depends on firmware."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": ":502 opens or closes a few seconds after the write, both directions, no reboot",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py WRITES['set_der_comms']"
+          ],
+          "note": "Date not recorded in the source. On older firmware (version not recorded) OFF was immediate and ON needed a reboot; not entered as an observation because its firmware is unknown."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Polls :502 for several seconds after the write before judging success; --and-reboot only if it never changes."
+      }
+    },
+    "grid_limit_1701_write": {
+      "point": "1701 opt:1 grid limits (kwRatePower, gridSoftLimit, gridHardLimit, gridExportEnable, isPcsDischgEn)",
+      "description": "Whether a 1701 grid-limit write is stored.",
+      "our_assessment": {
+        "value": "undocumented",
+        "basis": "Stored with Debug Mode on, on one firmware; acknowledged and not stored with it off on earlier firmware. Debug Mode and firmware have not been separated; enforcement is untested."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B60D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "stored with Debug Mode on",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py CMDS[1701]",
+            "docs/PROTOCOL.md"
+          ],
+          "date": "2026-10-23",
+          "note": "Enforcement untested. The earlier-firmware 'not stored with Debug Mode off' result has no firmware version recorded, so it is not entered."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Read-back is the only check; see docs/PROTOCOL.md."
+      }
+    },
+    "reply_snno_echo": {
+      "point": "reply envelope snno",
+      "description": "Whether a reply carries the snno of the request it answers.",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "Login and power-flow replies matched; several other replies carried another request's snno."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "reliable on 1102 and 1302 only; 1118, 1114, 1726 seen with a foreign snno",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#98",
+            "david2069/franklinwh-direct-connect-api#101"
+          ],
+          "date": "2026-12-06",
+          "note": "Read-only reads: 1302 10/10 correct; 1118 2/10 wrong; 1726 and 1114 carried a wrong snno. The DC Bridge also reported 1410, 1834 and 1202 (relayed, not verified here)."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "0.10.5: snno is checked only on 1102 and 1302 (transport.SNNO_CHECKED); other replies pair by cmdType."
+      },
+      "detectable_by_read": "yes: compare the reply snno to the request's"
+    },
+    "login_manifest_keys": {
+      "point": "1102 login reply key set",
+      "description": "Keys in the login manifest.",
+      "our_assessment": {
+        "value": "as_specified",
+        "basis": "A firmware change added per-unit hardware-version keys."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "23 keys",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "docs/FIRMWARE_MAP.md section 3"
+          ],
+          "note": "From a packet capture of the official app; date of capture not recorded in the source."
+        },
+        {
+          "firmware": "V12R02B60D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "27 keys: adds PE_HW_VER, BMS_MAIN_HW_VER, BMS_BL_HW_VER, BMS_TH_HW_VER",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "docs/FIRMWARE_MAP.md section 3"
+          ],
+          "date": "2026-10-31",
+          "note": "Read-only login."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Key sets per firmware are in data/keysets.json."
+      },
+      "detectable_by_read": "yes: the login reply"
+    },
+    "install_profile_grid_import_limit_key": {
+      "point": "1701 gridImportLimit",
+      "description": "Whether 1701 carries gridImportLimit.",
+      "our_assessment": {
+        "value": "as_specified",
+        "basis": "The key is absent on the earlier firmware and present on the later one."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B30D06",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "absent",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py CMDS[1701]",
+            "docs/FIRMWARE_MAP.md section 3"
+          ]
+        },
+        {
+          "firmware": "V12R02B60D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "present",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "franklinwh_direct_connect_api/catalog.py CMDS[1701]",
+            "docs/FIRMWARE_MAP.md section 3"
+          ],
+          "date": "2026-11-26"
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Callers must not assume the key exists."
+      },
+      "detectable_by_read": "yes: the 1701 reply"
+    },
+    "direct_connect_on_4g": {
+      "point": "1117 / 1119 currentNetType, TCP :9000 on the LAN",
+      "description": "Whether Direct Connect still answers on the LAN while the aGate reaches the internet over 4G.",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "Observed answering on 4G; earlier, after a reboot, it left the LAN entirely. Not established which conditions decide it."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "answered on the LAN with currentNetType 4",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#78",
+            "PROTOCOL_DESIGN_REQUIREMENTS.md R4"
+          ],
+          "date": "2026-12-05",
+          "note": "Seen 2026-12-03 and 2026-12-05. On 2026-12-05 network set-wifi --use-stored moved it back to Wi-Fi over Direct Connect."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "A failed local health check is not reported as 'aGate down'; network set-wifi --use-stored can re-assert the stored Wi-Fi."
+      },
+      "detectable_by_read": "yes: 1117 / 1119"
+    },
+    "wifi_reassert_stored": {
+      "point": "1111 opt:1 wifi_SSID / wifi_Pw (stored network)",
+      "description": "Re-asserting the stored Wi-Fi network over Direct Connect.",
+      "our_assessment": {
+        "value": "quirk",
+        "basis": "Accepted, and once moved the aGate from 4G back to Wi-Fi. Joining a different network is untested."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "accepted (result:0); on 4G it switched the aGate back to Wi-Fi",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#78",
+            "franklinwh_direct_connect_api/catalog.py WRITES['set_wifi']"
+          ],
+          "date": "2026-12-05",
+          "note": "2026-12-04: accepted, link unchanged (already on Wi-Fi). 2026-12-05: from 4G, back on Wi-Fi."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "network.switch_to_wifi(use_stored=True); new passwords are validated first (0.10.3)."
+      }
+    },
+    "dropout_after_mode_switch": {
+      "point": "TCP :9000 availability",
+      "description": "The aGate stops answering :9000 for about 4 minutes, at a variable delay after a mode switch.",
+      "our_assessment": {
+        "value": "undocumented",
+        "basis": "Cause not established. Seen after local 1727 switches and after a cloud switch."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": ":9000 refused or timing out for about 4 min, 0 s to about 14 min after a mode switch",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#73"
+          ],
+          "date": "2026-12-09",
+          "note": "2026-12-06: three local switches, three drop-outs. 2026-12-07: two more (relayed by the DC Bridge). 2026-12-09: one after a cloud switch, one after a local switch. One site."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Transport retries and the on_event hook let callers ride it out and count it; the library does not prevent it."
+      }
+    },
+    "startup_all_zero_frames": {
+      "point": "1301 and other reads after :9000 returns",
+      "description": "After a drop-out, replies arrive but read zero for a while.",
+      "our_assessment": {
+        "value": "undocumented",
+        "basis": "Seen after every drop-out where the detail is known."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "all-zero readings for about 130-165 s after :9000 returns",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#73"
+          ],
+          "date": "2026-12-06",
+          "note": "Also seen 2026-12-09 (1301 mode 0 at 20:18:41)."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "Not filtered by the library; callers should treat all-zero readings straight after a reconnect as not yet valid."
+      },
+      "detectable_by_read": "yes: all-zero 1301 just after a reconnect"
+    },
+    "sed_local_select": {
+      "point": "1727 opt:3 current_id 1088 (Smart Energy Dispatch)",
+      "description": "Selecting Smart Energy Dispatch over Direct Connect.",
+      "our_assessment": {
+        "value": "undocumented",
+        "basis": "Accepted both times. Once it held and the cloud reported SED active; once it fell back to TOU within a minute. Cause unknown."
+      },
+      "vendor_position": {
+        "value": "unknown"
+      },
+      "observations": [
+        {
+          "firmware": "V12R02B65D00",
+          "agate_model": "SyHdVersion 102",
+          "apower_model": null,
+          "value": "accepted; held 15 min once (2026-12-09), fell back to TOU once (2026-12-07)",
+          "status": "measured",
+          "site_count": 1,
+          "refs": [
+            "david2069/franklinwh-direct-connect-api#77"
+          ],
+          "date": "2026-12-09",
+          "note": "The 2026-12-09 switch came 21 min after a cloud SED activation; whether that matters is not investigated (#77 parked)."
+        }
+      ],
+      "library_handling": {
+        "franklinwh-direct-connect-api": "set_mode(1088) / resolve_mode_id(); mode --set --json reports requested_id and confirmed. Callers should read back."
+      }
+    }
+  }
+}

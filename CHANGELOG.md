@@ -6,6 +6,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **A firmware and model quirks record** (#18): `franklinwh_direct_connect_api.quirks`,
+  reading the packaged `data/firmware_quirks.json`. It records how each aGate firmware
+  behaves over Direct Connect: which writes are discarded or refused, the `snno` echo,
+  key-set changes, answering on 4G, drop-outs after mode switches, and selecting Smart
+  Energy Dispatch locally. Each entry gives its firmware, its aGate model (the raw login
+  `SyHdVersion`), its status (documented, measured, reported, inferred or speculation)
+  and public sources. It uses the same layout as `franklinwh-modbus`'s record.
+  `quirks_for("V12R02B65D00_261113")` returns that firmware's observations, and returns
+  `None` for a firmware or model never observed: unknown, not "no quirks". The library
+  does not act on the record yet; nothing on the wire changes.
+
 ## [0.10.5] — 2026-12-07
 
 ### Fixed
