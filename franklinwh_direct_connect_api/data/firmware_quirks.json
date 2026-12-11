@@ -455,11 +455,11 @@
             "david2069/franklinwh-direct-connect-api#77"
           ],
           "date": "2026-12-09",
-          "note": "The 2026-12-09 switch came 21 min after a cloud SED activation; whether that matters is not investigated (#77 parked)."
+          "note": "The 2026-12-09 switch came 21 min after a cloud SED activation; whether that matters is not investigated (#77 closed as a cloud orchestration requirement)."
         }
       ],
       "library_handling": {
-        "franklinwh-direct-connect-api": "set_mode(1088) / resolve_mode_id(); mode --set --json reports requested_id and confirmed. Callers should read back."
+        "franklinwh-direct-connect-api": "Not supported (owner, 2026-12-12, #77 closed): SED is a cloud orchestration requirement; the dispatch plan and the SED reserve come from the cloud. set_mode(1088) still sends the select, and mode --set --json reports requested_id and confirmed."
       }
     }
   }

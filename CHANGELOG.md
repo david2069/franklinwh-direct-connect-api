@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Smart Energy Dispatch is documented as cloud-only** (#77). SED is orchestrated by the
+  cloud, which supplies its dispatch plan and reserve. The `set_mode` docstring and the
+  quirks record's `sed_local_select` entry now say that a local select is not supported.
+  `set_mode(1088)` still sends the select; nothing on the wire changes.
+
 ## [0.11.0] — 2026-12-10
 
 ### Added
