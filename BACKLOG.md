@@ -55,18 +55,39 @@ never-write rule applies to any test.
 
 ### CHORE-PII-TOOLING — shared PII tooling and metadata
 
-**Severity:** S4 · **Status:** PARTLY DONE · **Filed:** 2026-10-13 · **Area:** docs · **Issue:** #4 · **Related:** franklinwh-cloud#16 (canonical PII policy)
+**Severity:** S4 · **Status:** CLOSED (2026-12-12) · **Filed:** 2026-10-13 · **Area:** docs · **Issue:** #4 · **Related:** franklinwh-cloud#16 (canonical PII policy)
 
-`tools/pii_check.py` exists (added 2026-10-14, PR #7), but CI does not run it and there is
-no pre-push hook. Metadata alignment is the owner's call.
+`tools/pii_check.py` exists (added 2026-10-14, PR #7). Closed on the owner's decisions of
+2026-12-09: the shared checkers (franklinwh-cloud `scripts/check_pii.py`, the Bridge's CI
+check) are not adopted; this repo keeps its own. That checker now also covers packaging files,
+and the author email is the GitHub noreply address (#104, released in 0.11.0). It reports
+clean. CI does not run it, and there is no hook.
 
 ### FEAT-FIRMWARE-QUIRKS-FILE — firmware and model quirks file
 
-**Severity:** S3 · **Status:** IN PROGRESS (2026-12-09): first version of the record and its loader on branch `feat/firmware-quirks-file` · **Filed:** 2026-10-28 · **Area:** catalog · **Issue:** #18 · **Related:** franklinwh-modbus#91, #118 (the format to match)
+**Severity:** S3 · **Status:** RELEASED in 0.11.0 (2026-12-10; PR #105) · **Filed:** 2026-10-28 · **Area:** catalog · **Issue:** #18 · **Related:** franklinwh-modbus#91, #118 (the format to match)
 
 First version (2026-12-09): `franklinwh_direct_connect_api/data/firmware_quirks.json`
 (13 behaviours) and `quirks.py`; layout and rules in `docs/FIRMWARE_QUIRKS.md`. Not entered,
 and why, is listed there too. The library does not act on the record yet.
+
+### DEF-AGATE-DROPOUT — the aGate stops answering :9000 for minutes on V12R02B65D00
+
+**Severity:** S2 · **Status:** OPEN, `needs-info`: cause unknown · **Filed:** 2026-12-03 · **Area:** protocol · **Issue:** #73 · **Related:** franklinwh-direct-connect-bridge#981, #1015, #1144
+
+`:9000` refuses or times out for about 4 minutes, then the aGate answers with all-zero frames
+for about 130–165 s. The issue records each event. Seen after local and cloud mode switches,
+at delays from 0 s to about 14 min. It is recorded as `dropout_after_mode_switch` and
+`startup_all_zero_frames` in `data/firmware_quirks.json`. The library can only ride it out
+(retries, `on_event` counters); there is nothing to fix here until a cause is found.
+
+### FEAT-SED-LOCAL-SELECT — select Smart Energy Dispatch over Direct Connect
+
+**Severity:** S4 · **Status:** PARKED (owner, 2026-12-09) · **Filed:** 2026-12-05 · **Area:** client · **Issue:** #77 · **Related:** franklinwh-direct-connect-bridge#1015
+
+A local `1727 {"opt":3,"current_id":1088}` works: it held for 15 min on 2026-12-09, and
+fell back to TOU on 2026-12-07. Whether it needs a recent cloud activation was not
+investigated; the follow-up test was dropped. The SED reserve stays cloud-only.
 
 ---
 
