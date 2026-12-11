@@ -83,11 +83,16 @@ at delays from 0 s to about 14 min. It is recorded as `dropout_after_mode_switch
 
 ### FEAT-SED-LOCAL-SELECT — select Smart Energy Dispatch over Direct Connect
 
-**Severity:** S4 · **Status:** PARKED (owner, 2026-12-09) · **Filed:** 2026-12-05 · **Area:** client · **Issue:** #77 · **Related:** franklinwh-direct-connect-bridge#1015
+**Severity:** S4 · **Status:** CLOSED, not planned (owner, 2026-12-12): SED is a cloud orchestration requirement · **Filed:** 2026-12-05 · **Area:** client · **Issue:** #77 · **Related:** franklinwh-direct-connect-bridge#1015
 
 A local `1727 {"opt":3,"current_id":1088}` works: it held for 15 min on 2026-12-09, and
 fell back to TOU on 2026-12-07. Whether it needs a recent cloud activation was not
 investigated; the follow-up test was dropped. The SED reserve stays cloud-only.
+
+**Closed (owner, 2026-12-12):** SED is orchestrated by the cloud, so it can never be done
+successfully locally. A local `1727` select changes the active mode id; the dispatch plan and
+the reserve come from the cloud. The library still exposes the select (`set_mode(1088)`), but
+does not present local SED as a supported way to run it.
 
 ---
 
