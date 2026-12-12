@@ -48,7 +48,7 @@ been re-checked since the issue was filed.
 
 ### INFO-WRITE-PLANE-UNLOCK — which cmdType holds the Modbus write-plane / SPAN-Lumin unlock
 
-**Severity:** S4 (research) · **Status:** OPEN research · **Filed:** 2026-10-08 · **Area:** catalog · **Issue:** #2 · **Related:** DEF-RESERVED-SOC-RESEARCH; Bridge #311 (Debug Mode), #260
+**Severity:** S4 (research) · **Status:** CLOSED, not planned (owner, 2026-12-12): FranklinWH never claimed a Direct Connect unlock; the hypothesis was speculation · **Filed:** 2026-10-08 · **Area:** catalog · **Issue:** #2 · **Related:** DEF-RESERVED-SOC-RESEARCH; Bridge #311 (Debug Mode), #260
 
 Nine comments of evidence are on the issue; 1207 is the prime suspect. The 1821/1823/1825
 never-write rule applies to any test.
