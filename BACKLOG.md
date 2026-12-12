@@ -73,13 +73,14 @@ and why, is listed there too. The library does not act on the record yet.
 
 ### DEF-AGATE-DROPOUT — the aGate stops answering :9000 for minutes on V12R02B65D00
 
-**Severity:** S2 · **Status:** OPEN, `needs-info`: cause unknown · **Filed:** 2026-12-03 · **Area:** protocol · **Issue:** #73 · **Related:** franklinwh-direct-connect-bridge#981, #1015, #1144
+**Severity:** S2 · **Status:** CLOSED as is (owner, 2026-12-12): documented, not diagnosable over an unofficial interface · **Filed:** 2026-12-03 · **Area:** protocol · **Issue:** #73 · **Related:** franklinwh-direct-connect-bridge#981, #1015, #1144
 
 `:9000` refuses or times out for about 4 minutes, then the aGate answers with all-zero frames
-for about 130–165 s. The issue records each event. Seen after local and cloud mode switches,
-at delays from 0 s to about 14 min. It is recorded as `dropout_after_mode_switch` and
+for about 130–165 s. Often after a mode switch (local, cloud or app), at 0 s to about 14 min,
+but not always: three on 2026-12-05 had no command found before them. Findings, analysis and
+the closure are in `docs/reviews/2026-12-12-agate-dropouts.md`. It is recorded as `dropout_after_mode_switch` and
 `startup_all_zero_frames` in `data/firmware_quirks.json`. The library can only ride it out
-(retries, `on_event` counters); there is nothing to fix here until a cause is found.
+(retries, `on_event` counters). No library change is planned.
 
 ### FEAT-SED-LOCAL-SELECT — select Smart Energy Dispatch over Direct Connect
 

@@ -76,6 +76,7 @@ nav:
   - Design note - persistent sessions: SESSION_DESIGN.md
   - Emulator review (baseline 2026-12-03): reviews/2026-12-03-emulator-direct-connect.md
   - Transport review (2026-12-06): reviews/2026-12-06-transport-connection-review.md
+  - aGate drop-outs (closed as is, 2026-12-12): reviews/2026-12-12-agate-dropouts.md
 
 extra:
   social:

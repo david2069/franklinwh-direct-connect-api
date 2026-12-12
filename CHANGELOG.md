@@ -12,6 +12,9 @@ uses [Semantic Versioning](https://semver.org/).
   cloud, which supplies its dispatch plan and reserve. The `set_mode` docstring and the
   quirks record's `sed_local_select` entry now say that a local select is not supported.
   `set_mode(1088)` still sends the select; nothing on the wire changes.
+- **The quirks record's drop-out entry is corrected** (#73). Drop-outs often follow a mode
+  switch, but not always: some came with no command before them. The entry now cites the new
+  findings page, *aGate drop-outs* (`docs/reviews/2026-12-12-agate-dropouts.md`).
 
 ## [0.11.0] — 2026-12-10
 

@@ -376,10 +376,10 @@
     },
     "dropout_after_mode_switch": {
       "point": "TCP :9000 availability",
-      "description": "The aGate stops answering :9000 for about 4 minutes, at a variable delay after a mode switch.",
+      "description": "The aGate stops answering :9000 for about 4 minutes. Often after a mode switch, at a variable delay, but not always.",
       "our_assessment": {
         "value": "undocumented",
-        "basis": "Cause not established. Seen after local 1727 switches and after a cloud switch."
+        "basis": "Cause not established. Seen after local, cloud and app or Home Assistant switches; also with no command found before it; some switches had none. Closed 'as is' (#73): Direct Connect is unofficial and the aGate gives nothing to diagnose it with."
       },
       "vendor_position": {
         "value": "unknown"
@@ -389,14 +389,15 @@
           "firmware": "V12R02B65D00",
           "agate_model": "SyHdVersion 102",
           "apower_model": null,
-          "value": ":9000 refused or timing out for about 4 min, 0 s to about 14 min after a mode switch",
+          "value": ":9000 refused or timing out for 3.5-4.5 min; after a mode switch at 0 s to about 14 min, and sometimes with no command found",
           "status": "measured",
           "site_count": 1,
           "refs": [
-            "david2069/franklinwh-direct-connect-api#73"
+            "david2069/franklinwh-direct-connect-api#73",
+            "docs/reviews/2026-12-12-agate-dropouts.md"
           ],
           "date": "2026-12-09",
-          "note": "2026-12-06: three local switches, three drop-outs. 2026-12-07: two more (relayed by the DC Bridge). 2026-12-09: one after a cloud switch, one after a local switch. One site."
+          "note": "2026-12-03 to 2026-12-09, about 16 events, one site: 6 measured by this library, the rest relayed from the DC Bridge's logs. Three on 2026-12-05 had no command found before them. Local switches on 2026-12-04 and 2026-12-05 were not followed by one."
         }
       ],
       "library_handling": {
@@ -422,7 +423,8 @@
           "status": "measured",
           "site_count": 1,
           "refs": [
-            "david2069/franklinwh-direct-connect-api#73"
+            "david2069/franklinwh-direct-connect-api#73",
+            "docs/reviews/2026-12-12-agate-dropouts.md"
           ],
           "date": "2026-12-06",
           "note": "Also seen 2026-12-09 (1301 mode 0 at 20:18:41)."
