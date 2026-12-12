@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.1] — 2026-12-12
+
 ### Changed
 
 - **Smart Energy Dispatch is documented as cloud-only** (#77). SED is orchestrated by the
