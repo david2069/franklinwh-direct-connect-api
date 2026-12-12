@@ -641,7 +641,9 @@ class DirectConnectClient:
            ``workMode`` for those three, and is independent of site-specific tariff
            names like ``'Ausgrid EA11 TOU'``. It is **not** ``workMode`` in general:
            Smart Energy Dispatch reads ``scheduling_type`` 5 locally and ``workMode`` 7
-           in the cloud (measured 2026-12-03/04, V12R02B65D00, #77).
+           in the cloud (measured 2026-12-03/04, V12R02B65D00, #77). Selecting it
+           locally is not supported: SED is orchestrated by the cloud (owner,
+           2026-12-12, #77), which supplies its dispatch plan and reserve.
         4. Substring fallback (legacy) — for callers who pass a raw tariff name such as
            ``'Ausgrid EA11 TOU'`` that contains the alias as a substring.
 
