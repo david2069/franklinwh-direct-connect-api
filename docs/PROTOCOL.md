@@ -394,6 +394,50 @@ so the two channels agree. Available as `franklinwh_direct_connect_api.run_statu
     to 9 is **unverified**. Values `3`, `4` and `8` likewise have no local sighting
     recorded here.
 
+!!! note "Measured 2026-12-14: a local Modbus force reads as programme 9"
+    Reference aGate, `V12R02B65D00`, one run each. The Direct Connect Bridge captured
+    the replies and this repo read the capture files; the files are local, so the values
+    are quoted here.
+
+    | | Before | During the force | After Release |
+    |---|---|---|---|
+    | `1707` `ibgRunStatus` / `name` | `85232` / `"Self-Consumption"` | `9` / `""` | `85232` / `"Self-Consumption"` |
+    | `1301` `mode` / `name` | `85232` / `"Self-Consumption"` | `9` / `""` | `85232` / `"Self-Consumption"` |
+    | `1835` `ibgMainState` | `85232` | `9` | `85232` |
+
+    - **Two force paths, same reading.** A force charge of 2000 W through the extension
+      registers (16:14–16:17 AEDT; `17022` read `1` exactly while it ran) and a force
+      discharge of 2000 W through SunSpec model 704 (18:31–18:33; `WSetEna` read `1`,
+      `WSet` `2000`). Those Modbus values were read by the Bridge's Modbus client, not by
+      this library. `1835` `ibgDspState`, `peState` and `bmsState` did not change during
+      the force charge.
+    - **The programme fields cannot tell a local force from a VPP.** Over Direct
+      Connect, both forces look like programme 9. No cloud or aggregator VPP dispatch
+      has been captured locally, so whether a real VPP reads any differently is
+      **unknown**. To tell a local force apart, a Modbus client reads `17022` or
+      `WSetEna`.
+    - **`run_status` showed the battery's direction, not the force.** It read `1`
+      throughout the force charge, but the battery was already charging from solar
+      beforehand. In the force discharge it went `0` → `2`.
+    - The battery and load figures after Release came from a load specific to the site
+      (owner, 2026-12-14). They are not aGate behaviour and are not recorded here.
+
+!!! note "Measured 2026-12-14: names in other modes, and during start-up"
+    Same aGate and firmware; a mode test through Direct Connect (`1727`), 22:38–22:51 AEDT.
+
+    - **Time-of-Use:** `1726` `current_id`, `1301` `mode` and `1707` `ibgRunStatus` read
+      `29287`, and both names read `"Solar & Battery Plan"` (8 reads over 4 minutes). So
+      the name is not left empty in TOU on this firmware.
+    - **Emergency Backup did not hold.** `1727` to `47522` returned `result` 0. One printed
+      confirmation read showed `47522`; a full read in the same second, and every read
+      after it, showed `85232` / `"Self-Consumption"`. No raw reply shows `47522`. The
+      cause is **unknown**.
+    - **All-zero start-up readings keep the name.** After the drop-out that followed,
+      `1301` `mode`, `1707` `ibgRunStatus` and `1835` `ibgMainState` read `0`, while
+      both names still read `"Self-Consumption"`. Valid readings returned after about
+      2.5 minutes. Do not take the mode from the name while the numbers are zero (see
+      [aGate drop-outs](reviews/2026-12-12-agate-dropouts.md)).
+
 **`mode`** — *not* a status enum. It is an arbitrary **programme / schedule ID**
 (the cloud calls it `runtimeData.mode`): large numbers like `29287` for a named
 TOU programme, or `85232` as observed on this aGate. VPP merely happens to use
